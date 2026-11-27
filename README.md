@@ -636,7 +636,9 @@ El administrador puede consultar posteriormente la incidencia y actualizar su es
 
 ### 7.1. Diagramas de clases UML
 
-![Diagrama UML](/img/DiagramaUML.png)
+<img width="2269" height="1426" alt="diagramaiissi1-v2" src="https://github.com/user-attachments/assets/670c1d14-576d-474c-b159-c9172baec444" />
+
+
 
 ### 7.2. Escenarios de prueba
 
