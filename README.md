@@ -11,7 +11,7 @@
 
 El transporte público en Sevilla, gestionado por TUSSAM, cuenta con una aplicación móvil que usamos a diario, pero que actualmente presenta varios fallos que complican el día a día de los usuarios. Uno de los problemas más comunes y frustrantes es el desajuste en los tiempos de espera; muchas veces la app marca que quedan "3 minutos" para que llegue un autobús que nunca aparece en el tiempo esperado. Además, la aplicación no da ninguna información sobre la ocupación del vehículo. Esto provoca que te quedes esperando en la parada porque la app te indica que el bus está llegando, pero cuando por fin aparece va al 100% de capacidad y no puedes subirte, haciendo que la espera no haya servido de nada. Por otro lado, el método de pago se ha quedado bastante anticuado. En una época en la que casi todo se paga con el móvil mediante NFC (como Apple Pay o Google Pay), el sistema nos sigue obligando a depender exclusivamente de la tarjeta física del bonobús, impidiendo viajar si te la olvidas en casa.
 
-Para solucionar todos estos problemas, en este proyecto proponemos el desarrollo de un nuevo sistema de información llamado "SmartBus". La idea es que esta plataforma integre el aforo en tiempo real de los vehículos junto con una posición GPS más precisa, avisando desde la app si un autobús ya va completo para que la persona pueda buscar una alternativa. También vamos a diseñar el sistema para virtualizar los títulos de transporte actuales, permitiendo a los usuarios vincular su bonobús al móvil para acceder y pagar el viaje directamente acercando el teléfono, igual que hacemos con las tarjetas bancarias.
+Para solucionar todos estos problemas, en este proyecto proponemos el desarrollo de un nuevo sistema de información llamado "SmartBus". La idea es que esta plataforma integre el aforo en tiempo real de los vehículos junto con la información de la última parada registrada, avisando desde la app si un autobús ya va completo para que la persona pueda buscar una alternativa. También vamos a diseñar el sistema para virtualizar los títulos de transporte actuales, permitiendo a los usuarios vincular su bonobús al móvil para acceder y pagar el viaje directamente acercando el teléfono, igual que hacemos con las tarjetas bancarias.
 
 ## 2. Glosario de términos
 
@@ -19,9 +19,13 @@ Para solucionar todos estos problemas, en este proyecto proponemos el desarrollo
 
 - Bonobús virtual: Título de transporte digitalizado y almacenado en el teléfono móvil del usuario.
 
+- Método de pago: Puede pagarse con bonobús, efectivo o tarjeta.
+
 - NFC: Tecnología inalámbrica de corto alcance que permite validar el viaje acercando el móvil a la máquina.
 
 - Sistema de Ayuda a la Explotación (SAE): Servidor central que controla por GPS la posición, horarios y rutas de toda la flota de autobuses.
+
+- Tramo: Recorrido entre dos paradas consecutivas de una línea.
 
 - Título de transporte: Soporte físico o digital (billete sencillo, tarjeta mensual, abono) que da derecho a viajar.
 
@@ -30,6 +34,8 @@ Para solucionar todos estos problemas, en este proyecto proponemos el desarrollo
 - Validación: Acción de registrar el viaje en la máquina al subir, comprobando los permisos y descontando el saldo.
 
 - Validadora: Máquina instalada en el autobús donde el pasajero acerca su tarjeta o móvil para pagar.
+
+- Viaje en curso: Viaje sin fecha y hora de fin.
 
 ## 3. Visión general del sistema
 
@@ -49,7 +55,7 @@ Como usuario del transporte público, quiero utilizar mi bonobús desde el telé
 
 #### R.G.04. Facilitar la gestión del transporte
 
-Como responsable de la gestión del transporte, quiero disponer de información actualizada sobre la ubicación y la ocupación de los autobuses, para mejorar el seguimiento del servicio y la información proporcionada a los pasajeros.
+Como administrador del sistema, quiero disponer de información actualizada sobre la ubicación y la ocupación de los autobuses, para mejorar el seguimiento del servicio y la información proporcionada a los pasajeros.
 
 #### R.G.05. Centralizar la gestión de los diferentes perfiles de usuario
 
@@ -65,7 +71,7 @@ Como cliente, quiero que el sistema guarde un registro detallado de mis viajes y
 
 #### R.G.08. Supervisar el estado legal y técnico de la flota
 
-Como responsable de la gestión del transporte, quiero mantener un inventario actualizado de los autobuses, incluyendo su matrícula, fecha de matriculación y fecha de la próxima ITV, para garantizar que todos los vehículos que operan cumplen con la normativa vigente.
+Como administrador del sistema, quiero mantener un inventario actualizado de los autobuses, incluyendo su matrícula, fecha de matriculación y fecha de la próxima ITV, para garantizar que todos los vehículos que operan cumplen con la normativa vigente.
 
 #### R.G.09. Definir y mantener la topología de la red de transporte
 
@@ -75,9 +81,7 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 
 - Pasajero: consulta las líneas, las paradas, la ubicación y los tiempos estimados de llegada de los autobuses. También consulta su ocupación, gestiona su bonobús virtual y valida sus viajes mediante NFC.
 
-- Personal de gestión del transporte: supervisa la información de los autobuses y el estado del servicio para facilitar su seguimiento y gestión.
-
-- Administrador del sistema: gestiona los usuarios y los parámetros generales del sistema, así como la configuración necesaria para su correcto funcionamiento.
+- Administrador del sistema: gestiona los usuarios (da de alta a los conductores y les asigna contrato), las incidencias notificadas por los conductores y las peticiones de atención al cliente. Además, supervisa el estado del servicio y de la flota (ubicación y ocupación de los autobuses, ITV, líneas, paradas y recaudación) para facilitar su seguimiento y gestión, y configura los parámetros generales del sistema.
 
 - Conductor del bus: lleva el bus y notifica de retrasos o incidencias.
 
@@ -215,7 +219,7 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 #### 4.1.1. Requisitos de información
 
 ##### R.I.01. Usuario
-Como usuario quiero poder registrarme en la base de datos, quiero registrar mi nombre, apellidos, email, contraseña y la fecha de registro.
+Como usuario quiero poder registrarme en la base de datos, quiero registrar mi nombre, apellidos, email (único), contraseña y la fecha de registro.
 ##### R.I.02. Administrador
 Como administrador quiero registrarme en la base de datos para contratar usuarios y gestionar incidencias.
 ##### R.I.03. Conductor
@@ -233,19 +237,18 @@ Como usuario quiero poder ver las paradas disponibles con su nombre, su calle y 
 ##### R.I.09. Parada Línea
 Como usuario quiero poder ver las paradas pertenecientes a la línea con su número de parada, para saber las paradas pertenecientes a cada línea de bus.
 ##### R.I.10. Parada Bus
-Como usuario quiero poder saber la parada por la que pasa un bus, la hora de llegada y la hora de salida para poder ver donde se encuentra el autobús.
+Como usuario quiero poder saber la parada por la que pasa un bus, la hora de llegada y la hora de salida (ambas fecha y hora) para poder ver donde se encuentra el autobús.
 ##### R.I.11. Atención al cliente
 Como cliente quiero poder acceder a la atención al cliente, indicando la fechayhora, el estado que puede ser en espera, procesando o finalizada y el motivo para que el administrador la gestione y la solucione cuanto antes.
 ##### R.I.12. Viaje
-Como cliente quiero poder registrar mis viajes, con la fecha y hora de inicio, la fecha y hora de fin, la parada inicio y la parada fin, para poder realizar los pagos correspondientes, y para poder actualizar la capacidad del bus.
-##### R.I.13. Pagos
+Como cliente quiero poder registrar mis viajes, con la fecha y hora de inicio, la fecha y hora de fin, la parada inicio y la parada fin, para poder realizar los pagos correspondientes, y para poder actualizar la capacidad del bus; el cliente se identifica a través del bonobús, los viajes en efectivo o con tarjeta no tienen cliente asociado.
+##### R.I.13. Pago
 Como cliente quiero poder registrar mis pagos, con la cantidad correspondiente que por defecto será 0.5€ y si es o no trasbordo, para poder gestiarlos.
 ##### R.I.14. Bonobus
-Como cliente quiero saber si mi pago se ha realizado con bonobus, así como el saldo restante, si es o no ilimitado y si está vinculado a NFT, para poder gestionar mi dinero.
-##### R.I.15. Efectivo
-Como cliente quiero saber si el pago ha sido realizado en efectivo para así organizar mi dinero.
-##### R.I.16. Tarjeta
-Como cliente quiero saber si el pago ha sido realizado por tarjeta bancaria para organizar mi dinero.
+Como cliente quiero saber si mi pago se ha realizado con bonobus, así como el saldo restante, si es o no ilimitado y si está vinculado a NFC, para poder gestionar mi dinero.
+##### R.I.15. Método de pago
+Como cliente quiero saber con qué método se ha realizado cada pago, que puede ser bonobús, efectivo o tarjeta bancaria, para poder organizar mi dinero.
+
 #### 4.1.2. Reglas de negocio
 
 ##### RN.01. Saldo suficiente: 
@@ -258,19 +261,19 @@ Si el número de validaciones menos el número de bajadas iguala la capacidad m�
 El saldo máximo acumulable en un bonobús virtual recargable no podrá superar los 50€.
 
 ##### RN.04. Aforo lógico: 
-El número actual de pasajeros a bordo de un autobús nunca puede ser un valor negativo.
+El número actual de pasajeros a bordo de un autobús nunca puede ser un valor negativo y la capacidad restante no puede ser mayor que la capacidad máxima.
 
 ##### RN.05. Bloqueo antifraude: 
 Si el sistema registra más de cinco validaciones consecutivas del mismo título de transporte en la misma máquina en menos de 2 minutos, el bonobús virtual se bloqueará temporalmente.
 
 ##### RN.06. Descuento en el trasbordo:
-Al pagar varios billetes con el mismo bonobús, el sistema solo aplicará el descuento de transbordo a un número de validaciones igual al de viajes abonados en el autobús de origen.
+Al pagar varios billetes con el mismo bonobús, el sistema solo aplicará el descuento de transbordo a un número de validaciones igual al de viajes abonados en el autobús de origen, el viaje en transbordo cuesta 0,00 €.
 
 ##### RN.07. Hora de descuento de trasbordo:
-Para que se efectue el descuento del trasbordo tiene que pasar menos de 1 hora entre los pagos.
+Para que se efectue el descuento del trasbordo tiene que pasar menos de 1 hora entre los inicios de ambos viajes.
 
 #### RN.08. Tarifa base por viaje:
-El coste estándar de validación para un trayecto será de 0,50€.
+La tarifa base es 0,50 € para todo viaje que no sea transbordo.
 
 #### RN.09. Validación para solicitar parada de bajada:
 Un pasajero solo podrá solicitar una parada de bajada desde la app si cuenta con una validación activa en ese mismo autobús y la parada seleccionada es posterior a la última parada superada por el vehículo.
@@ -279,8 +282,25 @@ Un pasajero solo podrá solicitar una parada de bajada desde la app si cuenta co
 El descuento por transbordo solo se aplicará si la segunda validación se realiza en una línea de autobús distinta a la del primer viaje.
 
 #### RN.11. Importe mínimo de recarga:
-Las recargas de saldo del bonobús virtual desde la aplicación (R.F.12) deberán ser de un importe mínimo de 5,00€.
+Las recargas de saldo del bonobús virtual desde la aplicación deberán ser de un importe mínimo de 5,00€.
 
+#### RN.12. Saldo no negativo:
+El saldo no puede ser menor que 0.
+
+#### RN.13. Coherencia del método de pago:
+El método de pago de un viaje es BONOBUS si y solo si el viaje está asociado a un bonobús. Únicamente en ese caso se descuenta el importe del saldo del bonobús.
+
+### RN.14. Identificadores únicos:
+No puede haber dos usuarios con el mismo email, dos autobuses con la misma matrícula, dos paradas con el mismo código ni dos líneas con el mismo número. Dentro de una misma línea, tampoco puede haber dos paradas con el mismo número de orden.
+
+### RN.15. Estados de incidencia:
+El estado de una incidencia solo puede ser "enviada", "en proceso" o "solucionada". Toda incidencia se registra inicialmente con estado "enviada".
+
+### RN.16. Estados de atención al cliente:
+El estado de una petición de atención al cliente solo puede ser "en espera", "procesando" o "finalizada".
+
+### RN.17. Coherencia temporal:
+La fecha y hora de fin de un viaje no puede ser anterior a la de su inicio. La hora de salida de una parada no puede ser anterior a la hora de llegada. La fecha de la próxima ITV de un autobús es posterior a su fecha de matriculación.
 
 
 ### 4.2. Mapa de historias de usuario (opcional)
@@ -370,67 +390,6 @@ El sistema debe garantizar que las operaciones de validación y descuento de sal
 **Criterio de aceptación**
 
 - Una misma operación identificada no debe descontar el saldo más de una vez, aunque se reintente por un fallo de conexión.
-
-
-
-### 5. Historias de Usuario
-
-### HU-01. Registro de un nuevo cliente
-
-**Como** usuario del transporte público, **quiero** registrarme en SmartBus y disponer de un bonobús virtual asociado a mi cuenta, **para** poder gestionar mis viajes y realizar pagos desde el móvil.
-
-**Requisitos relacionados:** R.I.01, R.I.04.
-
-### HU-02. Consulta de líneas y paradas
-
-**Como** pasajero, **quiero** consultar las líneas de autobús y las paradas que componen cada recorrido, **para** saber qué autobús debo coger y dónde puedo subir o bajar.
-
-**Requisitos relacionados:** R.F.05, R.I.07, R.I.08, R.I.09.
-
-### HU-03. Consulta de la ubicación y llegada del autobús
-
-**Como** pasajero, **quiero** conocer la última parada por la que ha pasado un autobús y su tiempo estimado de llegada, **para** organizar mis desplazamientos y evitar esperas innecesarias.
-
-**Requisitos relacionados:** R.F.01, R.F.06, R.F.11.
-
-### HU-04. Consulta de ocupación del autobús
-
-**Como** pasajero, **quiero** consultar cuántas plazas libres tiene el autobús que estoy esperando, **para** saber si podré subir o si debo buscar otra alternativa.
-
-**Requisitos relacionados:** R.F.02, R.F.04.
-
-### HU-05. Control de capacidad máxima
-
-**Como** pasajero, **quiero** que el sistema identifique cuándo un autobús está completo, **para** evitar esperarlo cuando no quedan plazas disponibles.
-
-**Requisitos relacionados:** R.F.03, RN.02, RN.04.
-
-### HU-06. Pago mediante bonobús virtual
-
-**Como** cliente, **quiero** validar mi viaje mediante el bonobús virtual utilizando NFC, **para** pagar el transporte sin necesidad de llevar una tarjeta física.
-
-**Requisitos relacionados:** R.F.07, R.F.08, RN.01, RN.08.
-
-### HU-07. Recarga del bonobús
-
-**Como** cliente, **quiero** recargar el saldo de mi bonobús virtual desde la aplicación, **para** poder seguir utilizando el transporte público cuando se me agote el dinero.
-
-**Requisitos relacionados:** R.F.12, RN.03, RN.11.
-
-### HU-08. Descuento por transbordo
-
-**Como** pasajero, **quiero** que se aplique automáticamente el descuento por transbordo cuando cambie de línea dentro del tiempo permitido, **para** reducir el coste de mis desplazamientos.
-
-**Requisitos relacionados:** R.F.09, RN.06, RN.07, RN.10.
-
-### HU-09. Solicitud de parada de bajada
-
-**Como** pasajero que se encuentra dentro de un autobús, **quiero** solicitar desde la aplicación una parada de bajada, **para** avisar al conductor y evitar que se pase mi destino.
-
-**Requisitos relacionados:** R.F.16, RN.09.
-
-### HU-10. Notificación de averías
-
 
 
 
