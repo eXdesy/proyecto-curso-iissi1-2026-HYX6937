@@ -89,132 +89,211 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 
 ### 4.1. Requisitos funcionales
 #### R.F.01. Ubicación
--Como usuario quiero que la aplicación me informe de la última parada que haya pasado el bus del autobús para calcular mejor el tiempo de espera en la parada.
+- Como usuario quiero consultar la última parada registrada de un autobús, para calcular mejor el tiempo de espera en la parada.
 
 **Prueba de aceptación**
-- Comprobar que, cuando el autobús abre y cierra sus puertas en una parada (evento de parada), el sistema del vehículo envía un paquete de datos actualizando su estado a "Parada X completada".
-- Verificar que la aplicación móvil del usuario muestra el nombre de esa última parada registrada como la ubicación actual del autobús, eliminando cualquier indicador de movimiento intermedio en un mapa.
+- Comprobar que, tras registrarse el paso de un autobús por una parada, la consulta devuelve el nombre y el número de orden de esa parada como la última registrada.
+- Verificar que, si el autobús todavía no tiene ningún paso registrado, la consulta no devuelve resultados.
 
 #### R.F.02. Capacidad del autobús
--Como usuario quiero que la aplicación me informe de la capacidad del autobús en todo momento para calcular para ver si voy a caber en el bus.
+- Como usuario quiero consultar cuántos pasajeros lleva un autobús y cuántas plazas libres tiene, para saber si voy a caber.
 
 **Prueba de aceptación**
-- Comprobar que, tras el cierre de puertas y el consecuente evento de "registro de parada", la aplicación móvil actualiza el indicador visual de ocupación del autobús que se aproxima.
-- Verificar que el usuario que espera en las paradas posteriores de la línea puede ver en su pantalla si el autobús tiene plazas libres (baja ocupación), plazas limitadas (media ocupación) o si está próximo a llenarse (alta ocupación), basándose en el balance neto consolidado en la última parada por la que pasó el vehículo.
+- Comprobar que, con capacidad máxima 40 y capacidad restante 18, la consulta devuelve 22 pasajeros a bordo y 18 plazas libres.
+- Verificar que la capacidad restante disminuye en 1 cuando un cliente sube al autobús y aumenta en 1 cuando baja..
 
 #### R.F.03. Capacidad máxima
--Como usuario quiero que la aplicación me muestre la capacidad máxima del autobús para saber si quepo o no. También quiero saber la capacidad máxima para que no se acepte a un número de pasajero mayor a la capacidad del bus y así disminuir el número de heridos y problemas en caso de accidente.
+- Como usuario quiero consultar la capacidad máxima de un autobús y si está completo, para no esperar un autobús en el que no podré subir.
 
 **Prueba de acceptación**
-- Comprobar que el sistema contrasta el conteo de pasajeros activos del R.F.04 contra el límite estático de la ficha técnica del modelo de autobús asignado a la ruta.
-- Verificar que, si el último evento de subida en una parada provoca que el número de pasajeros a bordo iguale o supere la capacidad máxima permitida, el sistema bloquea automáticamente la emisión de nuevos billetes virtuales para ese vehículo y lo marca como "Completo" para las paradas posteriores.
+- Comprobar que la consulta devuelve la capacidad máxima registrada en la ficha del autobús.
+- Verificar que un autobús con capacidad restante igual a 0 se identifica como completo (RN.02).
 
 #### R.F.04. Registro Autobús
--Como usuario quiero que la aplicación me de un registre el número de personas que se encuentran en el bus, sumando las que se suben a él y restando las que se bajan.
+- Como administrador quiero consultar, para un autobús y un día, cuántos pasajeros han subido y cuántos han bajado en cada parada, para auditar su aforo.
 
 **Pruebas de acceptación**
 
-- Comprobar que al registrarse el paso por una parada, el sistema consolida el balance neto sumando los pasajeros que han validado su billete (subidas) y restando el conteo de bajadas detectado.
-- Verificar que el número resultante actualiza instantáneamente el indicador de ocupación que verán los usuarios que esperan en las siguientes paradas de la línea.
+- Comprobar que, si 6 viajes del autobús comienzan en la Parada B y 4 terminan en ella, la consulta devuelve 6 subidas y 4 bajadas para esa parada.
+- Verificar que solo se cuentan los viajes del autobús y del día indicados.
   
 #### R.F.05. Paradas de cada línea
--Como usuario quiero que el sistema me marque las paradas disponibles para esa línea de autobús para saber donde cogerlo.
-
+- Como usuario quiero consultar las paradas de una línea de autobús ordenadas según su número de orden, para saber dónde cogerla.
+  
 **Pruebas de aceptación**
-- Comprobar que la aplicación despliega la secuencia ordenada de paradas (lista de hitos secuenciales) cargada en la base de datos para la línea seleccionada.
-- Verificar que el sistema asocia a cada parada un orden numérico estricto (ej: Parada 1, Parada 2, Parada 3) para poder calcular las distancias en base a "paradas restantes".
+- Comprobar que, para una línea con las paradas A, B y C, la consulta las devuelve en ese orden.
+- Verificar que cada parada se devuelve con su número de orden en la línea, estrictamente creciente (RN.14).
   
 #### R.F.06. Paradas
--Como usuario quiero que la aplicación me diga la ubicación de la parada, que líneas pasan por ella y cuanto tiempo le queda a un bus de cada línea en llegar a la parada.
+- Como usuario quiero consultar el nombre, la calle y el código de una parada y las líneas que pasan por ella, para saber qué autobuses puedo coger allí.
 
 **Pruebas de acceptación**
-- Comprobar que, al consultar una parada, el sistema identifica cuántas paradas físicas de distancia le quedan al autobús para llegar a la posición del usuario, restando el número de la parada actual del autobús del número de la parada de espera.
-- Verificar que el tiempo restante mostrado se calcula multiplicando el número de paradas restantes por el tiempo estimado por tramo, en lugar de medir distancias métricas.
+- Comprobar que, al consultar una parada, la consulta devuelve todas las líneas que la incluyen.
+- Verificar que una parada que no pertenece a ninguna línea devuelve sus datos y ninguna línea.
 
 #### R.F.07. Pagos
--Como usuario quiero poder tener distintas formas de pago como con mi móvil, tarjeta de crédito, efectivo o bonobus, para tener flexibilidad y no quedarme en tierra por no poder pagar el viaje.
+- Como administrador quiero consultar los pagos de un periodo, filtrados por método de pago (bonobús, efectivo o tarjeta), con su importe y si son transbordo, para controlar la recaudación.
 
 **Pruebas de aceptación**
-- Comprobar que al efectuar el registro de pago en el validador físico de la parada o del autobús, la transacción se asocia al identificador único de la parada actual.
-- Verificar que si la transacción digital es autorizada, el sistema emite un ticket digital o confirmación en pantalla vinculando la tarifa plana o de tramo correspondiente a la parada donde se inició el viaje.
-
+- Comprobar que, al filtrar por el método EFECTIVO, solo se devuelven pagos realizados en efectivo.
+- Verificar que cada pago se devuelve con la fecha de su viaje, su cantidad y si es transbordo.
+  
 #### R.F.08. Pagos con bonos
--Como personal de gestión quiero que le reste el dinero correspondiente al viaje al bono.
+- Como cliente quiero consultar el saldo de mi bonobús, si es ilimitado y si está vinculado a NFC, y los viajes pagados con él, para controlar mi dinero.
 
 **Pruebas de aceptación**
-- Comprobar que al aproximar el bonobús al validador durante la detención en una parada, el sistema descuenta el importe exacto del saldo del bono del usuario.
-- Verificar que si el saldo remanente es insuficiente para cubrir la tarifa base hasta el final de la línea, el validador emite una señal de rechazo y no registra al pasajero a bordo.
-- 
+- Comprobar que, tras un viaje de 0,50 € con un saldo inicial de 1,50 €, la consulta muestra un saldo de 1,00 € y ese viaje entre los pagados con el bonobús.
+- Verificar que una validación rechazada por saldo insuficiente no aparece entre los viajes, porque no se registra ningún viaje.
+
 #### R.F.09. Trasbordo
--Como usuario quiero que se me aplique un descuento si me subo en 2 autobuses consecutivos para poder ahorrar en mis viajes.
+- Como cliente quiero consultar los viajes en los que se me ha aplicado transbordo, con la línea de cada viaje, para comprobar mis descuentos.
 
 **Pruebas de aceptación**
-- Comprobar que el sistema registra la marca de tiempo (fecha y hora exacta) en el momento en que se genera el evento de "fichaje" en la parada del primer autobús.
-- Verificar que si el usuario realiza un registro de paso en una línea diferente, el sistema calcula la diferencia temporal y aplica el descuento si se encuentra dentro del rango de minutos permitidos.
+- Comprobar que un viaje en la línea 2, realizado 40 minutos después de otro en la línea 1, aparece con importe 0,00 €.
+- Verificar que los viajes pagados con tarifa ordinaria (sin transbordo) no aparecen.
 
 #### R.F.10. Tráfico denso o averías
--Como usuario quiero que la aplicación me notifique en caso de retraso por tráfico o por algún tipo de avería para poder tomar medidas a la hora de llegar a mi destino.
+- Como administrador quiero consultar las incidencias no solucionadas de los autobuses de una línea, con su motivo, fecha y hora, estado y conductor, para hacer un seguimiento del servicio.
 
 **Pruebas de aceptación**
-- Comprobar que el sistema detecta automáticamente una anomalía de tráfico si el autobús tarda más tiempo del umbral permitido en enviar el evento de "Fichaje" de la siguiente parada de la ruta.
-- Verificar que, al superarse dicho umbral de tiempo sin registros, la app marca el estado del autobús como "Retrasado en tramo [Parada A - Parada B]".
-  
+- Comprobar que, si un autobús de la línea tiene una incidencia "enviada" y otro una "solucionada", solo se devuelve la primera.
+- Verificar que las incidencias se devuelven de la más reciente a la más antigua.
+
 #### R.F.11. Previsión de llegada
--Como usuario quiero que la aplicación me prevea el tiempo medio que tarda el bus en llegar a la parada que escoja para poder saber mi hora de llegada.
+- Como usuario quiero consultar cuántas paradas le faltan a un autobús para llegar a la parada que elija, para estimar mi tiempo de espera.
 
 **Pruebas de aceptación**
-- Comprobar que la previsión del tiempo de llegada a una parada seleccionada se genera sumando los tiempos estándar asignados a cada uno de los tramos pendientes que le quedan por recorrer al autobús desde su última parada registrada.
-- Verificar que el tiempo total estimado decrece en bloques discretos de minutos cada vez que el autobús emite un nuevo evento de confirmación de parada superada.
-  
+- Comprobar que, en una línea con las paradas A, B, C y D, un autobús cuya última parada registrada es la B tiene 2 paradas restantes hasta la D.
+- Verificar que, si la parada elegida es anterior o igual a la última registrada por el autobús, la consulta no devuelve resultados. El tiempo estimado en minutos se consulta en R.F.19.
+
 #### R.F.12. Recarga de bonobús
--Como usuario quiero poder recargar el saldo de mi bonobús virtual directamente desde la app mediante tarjeta de crédito/débito, Apple Pay o Google Pay.
+- Como cliente quiero consultar el saldo de mi bonobús y el importe máximo que puedo recargar, para saber cuánto puedo añadir desde la aplicación.
 
 **Pruebas de aceptación**
-- Comprobar que el usuario puede realizar una recarga económica en su bonobús virtual desde la aplicación a través de cualquier pasarela digital de pago integrada.
-- Verificar que los servidores centrales actualizan el saldo digital de la cuenta, de modo que en la próxima parada donde el usuario intente validar su viaje, el lector reconozca el nuevo importe disponible de forma inmediata.
+- Comprobar que, con un saldo de 44 €, la consulta indica un importe máximo recargable de 6 € y que una recarga de 5 € es posible (RN.03, RN.11).
+- Verificar que, con un saldo de 48 €, el importe máximo recargable es 2 €, inferior al mínimo de 5 €, por lo que no se permite recargar.
 
 #### R.F.13. Paradas y líneas favoritas
--Como usuario quiero poder escoger mis paradas y líneas habituales como favoritas para que me sea más rápido acceder a ellas.
+- Como cliente quiero consultar las paradas en las que suelo subir o bajar y las líneas que pasan por ellas, para acceder más rápido a ellas.
 
 **Pruebas de aceptación**
-- Comprobar que el usuario puede almacenar en su perfil los códigos numéricos de sus paradas más recurrentes.
-- Verificar que al iniciar la aplicación, esta consulta directamente el estado del último autobús que haya registrado su paso por las paradas inmediatamente anteriores a las favoritas guardadas para mostrar los tiempos sin retraso.
+- Comprobar que, para un cliente asociado a las paradas A y B, la consulta devuelve esas dos paradas con las líneas que pasan por cada una.
+- Verificar que no se devuelven paradas asociadas a otros clientes.
 
 #### R.F.14. Cambio por eventos
--Como administrador quiero poder cambiar las rutas de las líneas de los buses para no tener que cancelar líneas por cortes de carretera.
+- Como usuario quiero consultar las líneas que unen dos paradas, en ese sentido, para elegir una alternativa cuando una línea no está disponible.
 
 **Pruebas de aceptación**
-- Comprobar que desde la plataforma de administración se puede eliminar temporalmente un subconjunto de paradas de la secuencia de una línea (debido a un desvío o corte de calle).
-- Verificar que el cálculo de previsión de tiempos omite automáticamente los tramos correspondientes a las paradas anuladas, recalculando el salto directo entre la última parada operativa previa al corte y la primera parada de reincorporación de la ruta.
+- Comprobar que, para ir de la parada A a la C, se devuelven las líneas en las que A tiene un número de orden menor que C.
+- Verificar que no se devuelven las líneas que pasan por C antes que por A.
 
 #### R.F.15. Historial de velocidad en hora punta
-
--Como sistema de gestión quiero calcular los tiempos de espera basándome en la velocidad media histórica de ese tramo a ese día y hora exacta.
+- Como administrador quiero consultar los tiempos que han tardado los autobuses entre dos paradas consecutivas de una línea dentro de una franja horaria, para detectar los tramos con más retraso.
 
 **Pruebas de aceptación**
-- Comprobar que la base de datos almacena el tiempo exacto que le toma a los autobuses completar el trayecto entre la Parada A y la Parada B, agrupando los registros por día de la semana y franja horaria.
-- Verificar que el cálculo del R.F.11 utiliza la media histórica de tiempo de ese tramo específico según el momento del día, absorbiendo los retrasos estructurales de las horas punta.
-  
+- Comprobar que, para el tramo A–B y la franja de 8:00 a 9:00, se devuelven todos los pasos registrados en esa franja (por ejemplo, de 4 y 6 minutos).
+- Verificar que se excluyen los pasos de otras franjas horarias y los de paradas no consecutivas.
+
 #### R.F.16. Parada bajada
--Como usuario quiero indicarle al conductor en qué parada quiero bajar para que el conductor no se equivoque y no se pase la parada.
+- Como conductor quiero consultar las paradas de destino de los viajes en curso de mi autobús, con el número de pasajeros que bajan en cada una, para no pasarme ninguna.
 
 **Pruebas de aceptación**
-- Comprobar que, cuando el usuario presiona "Solicitar bajada" en la app móvil, el sistema asocia la petición a la siguiente parada lógica de la secuencia de la línea (tomando como referencia la última parada registrada por el autobús).
-- Verificar que la señal llega a la cabina del conductor de forma inmediata, permitiéndole saber con antelación que debe detenerse en el próximo punto físico de parada obligatoria de la ruta.
-  
+- Comprobar que, si dos viajes en curso tienen como parada final la Parada C, la consulta devuelve la Parada C con 2 pasajeros.
+- Verificar que no se tienen en cuenta los viajes ya finalizados ni los de otros autobuses.
+
 #### R.F.17. Aviso retraso
--Como conductor quiero poder avisar si el bus va con retraso o no, notificando la llegada a cada parada, para avisar a los pasajeros de la situación.
+- Como conductor quiero consultar las incidencias que he notificado, con su fecha y hora, motivo y estado, para saber si han sido atendidas.
 
 **Pruebas de aceptación**
-- Comprobar que si el conductor activa manualmente el botón de "Retraso en ruta", el terminal del autobús asocia la alerta al tramo que se encuentra recorriendo en ese instante.
--  Verificar que la aplicación notifica a los usuarios de las paradas consecutivas pendientes de registro un incremento fijo de tiempo de cortesía en sus pantallas informativas.
+- Comprobar que solo se devuelven las incidencias notificadas por el conductor que realiza la consulta.
+- Verificar que cada incidencia se devuelve con su estado actual (enviada, en proceso o solucionada).
 
 #### R.F.18. Averías
--Como conductor quiero poder notificar de averías a la empresa y los pasajeros, para que estos sepan que el bus no va a continuar el trayecto preestablecido.
+- Como administrador quiero consultar el historial de incidencias de un autobús, con su conductor y su estado, para gestionar las averías.
 
 **Pruebas de aceptación**
-- Comprobar que al presionar el botón de "Avería crítica", el autobús queda marcado en el sistema central en estado "Inactivo" en su última parada registrada.
-- Verificar que la aplicación elimina instantáneamente las previsiones de llegada de dicho vehículo para todas las paradas posteriores de la secuencia y actualiza el contador de pasajeros a bordo a cero (0).
+- Comprobar que, para un autobús con dos incidencias, la consulta las devuelve ordenadas por fecha.
+- Verificar que no aparecen incidencias de otros autobuses.
+
+#### R.F.19. Llegadas previstas a una parada
+- Como usuario quiero consultar, para una parada, los autobuses de las líneas que pasan por ella y que aún no la han alcanzado, con los minutos estimados de llegada, para decidir cuándo salir. El tiempo estimado se calcula sumando el tiempo medio histórico de los tramos que le quedan por recorrer desde su última parada registrada.
+- Subconsulta para obtener la última parada de cada autobús, medias históricas sobre paradas consecutivas y unión de `Parada`, `Paradalinea`, `ParadaBus`, `Bus` y `Linea bus`.
+
+**Pruebas de aceptación**
+- Comprobar que, en una línea con las paradas A, B, C y D, un autobús cuya última parada es la B y un tiempo medio histórico de 3 minutos por tramo, la Parada D muestra 6 minutos de espera.
+- Verificar que se excluyen los autobuses cuya última parada es igual o posterior a la consultada y los que están completos (RN.02).
+
+#### R.F.20. Autobuses con ocupación alta
+- Como administrador quiero consultar, por línea, los autobuses cuya ocupación supera el 80 %, con su porcentaje, su nivel (alta o completo) y su última parada registrada, para valorar refuerzos del servicio.
+- Porcentaje calculado a partir de `capacidadMaxima` y `capacidadrestante`, clasificación por niveles y subconsulta para la última parada.
+
+**Pruebas de aceptación**
+- Comprobar que un autobús de 40 plazas con capacidad restante 4 aparece (90 %, alta) y que uno con capacidad restante 18 no aparece (55 %).
+- Verificar que un autobús con capacidad restante 0 aparece con el nivel "completo" y en primer lugar.
+
+#### R.F.21. Tiempo medio histórico por tramo
+- Como administrador quiero consultar el tiempo medio que tardan los autobuses entre cada par de paradas consecutivas de una línea, por día de la semana y franja horaria, para calcular previsiones realistas.
+- Autounión de `ParadaBus` entre paradas de orden consecutivo del mismo autobús, media de diferencias de tiempo y agrupación por dos criterios.
+
+**Pruebas de aceptación**
+- Comprobar que dos pasos por el tramo A–B un lunes entre las 8:00 y las 9:00, de 4 y 6 minutos, dan un tiempo medio de 5 minutos para ese día y franja.
+- Verificar que los pasos de otros días de la semana no se mezclan y que solo se consideran paradas consecutivas.
+
+#### R.F.22. Revisión de transbordos
+- Como administrador quiero consultar los pares de viajes pagados con un mismo bonobús, en líneas distintas y con menos de 60 minutos de diferencia, indicando si el pago del segundo viaje está marcado como transbordo, para detectar descuentos mal aplicados.
+- Autounión de `Viaje`, acceso a la línea de cada viaje a través de `Bus`, comparación de fechas y contraste con `Pago`.
+
+**Pruebas de aceptación**
+- Comprobar que un viaje en la línea 1 a las 10:00 y otro en la línea 2 a las 10:40 aparecen como par con transbordo aplicado (importe 0,00 €), y que otro par a las 10:00 y 10:30 con `trasbordo` falso aparece como transbordo no aplicado (RN.06, RN.07, RN.10).
+- Verificar que no aparecen los pares de viajes en la misma línea ni los separados por 60 minutos o más.
+
+#### R.F.23. Recaudación por línea y método de pago
+- Como administrador quiero consultar, en un periodo, el número de viajes y el importe recaudado por línea y método de pago, para analizar la recaudación.
+- Unión de `Pago`, `Viaje`, `Bus` y `Linea bus`, agregaciones y agrupación por línea y método de pago.
+
+**Pruebas de aceptación**
+- Comprobar que 10 pagos de 0,50 € en efectivo en una línea dan 10 viajes y 5,00 € para el método EFECTIVO.
+- Verificar que 4 pagos con bonobús, uno de ellos transbordo de 0,00 €, dan 4 viajes y 1,50 € para el método BONOBUS.
+
+#### R.F.24. Flota con ITV próxima e incidencias abiertas
+- Como administrador quiero consultar los autobuses con la ITV vencida o que vence en los próximos 30 días, con su línea y el número de incidencias sin resolver, para garantizar que cumplen la normativa.
+- Unión externa con `Incidencia`, recuento condicional por estado y filtro por fechas.
+
+**Pruebas de aceptación**
+- Comprobar que un autobús con la ITV vencida hace 5 días aparece como "vencida" y otro que vence en 20 días aparece como "próxima".
+- Verificar que un autobús cuya ITV vence en 90 días no aparece y que las incidencias en estado "solucionada" no se cuentan.
+
+#### R.F.25. Carga de trabajo de los administradores
+- Como administrador quiero consultar, por cada administrador, el número de peticiones de atención al cliente en espera o procesando y de incidencias enviadas o en proceso que gestiona, con el total, para repartir el trabajo.
+- Unión de resultados de `Atencion cliente` e `Incidencia`, agrupación por administrador e inclusión de los administradores sin carga.
+
+**Pruebas de aceptación**
+- Comprobar que un administrador con 2 peticiones de atención en espera y 1 incidencia en proceso aparece con un total de 3.
+- Verificar que las peticiones finalizadas y las incidencias solucionadas no se cuentan.
+
+#### R.F.26. Clientes con saldo insuficiente para su uso habitual
+- Como administrador quiero consultar los bonobuses no ilimitados cuyo saldo es inferior al gasto semanal medio de los viajes pagados con ellos en las últimas 4 semanas, para sugerir una recarga a sus clientes.
+- Subconsulta con agregación por bonobús (suma de los pagos con método BONOBUS entre 4) comparada con el saldo.
+
+**Pruebas de aceptación**
+- Comprobar que un bonobús con 8 viajes de 0,50 € en las últimas 4 semanas (1,00 € por semana) y saldo de 0,80 € aparece, y que con un saldo de 1,50 € no aparece.
+- Verificar que no aparecen los bonobuses ilimitados ni los que no tienen viajes en ese periodo.
+
+#### R.F.27. Clientes que han usado todas las líneas
+- Como administrador quiero consultar los clientes con al menos un viaje pagado con bonobús en cada línea que tiene autobuses asignados, para identificar a los usuarios más activos de la red.
+- División relacional con doble negación de existencia sobre `Cliente`, `Bonobus`, `Viaje`, `Bus` y `Linea bus`.
+
+**Pruebas de aceptación**
+- Comprobar que, con 3 líneas con autobuses asignados, un cliente con viajes con bonobús en las 3 aparece.
+- Verificar que un cliente con viajes solo en 2 de las 3 líneas no aparece.
+
+#### R.F.28. Paradas sin servicio reciente
+- Como administrador quiero consultar las paradas por las que no ha pasado ningún autobús en las últimas 2 horas, para detectar cortes o zonas sin cobertura.
+- Negación de existencia sobre `Parada`, `Paradalinea` y `ParadaBus` con filtro temporal.
+
+**Pruebas de aceptación**
+- Comprobar que una parada cuyo último paso fue hace 2 días aparece y que una con un paso hace 1 hora no aparece.
+- Verificar que una parada que no pertenece a ninguna línea también aparece.
 
 #### 4.1.1. Requisitos de información
 
