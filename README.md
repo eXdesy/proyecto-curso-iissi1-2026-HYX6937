@@ -674,7 +674,7 @@ El administrador puede consultar posteriormente la incidencia y actualizar su es
 
 ### 7.1. Diagramas de clases UML
 
-<img width="2269" height="1426" alt="diagramaiissi1-v2" src="https://github.com/user-attachments/assets/670c1d14-576d-474c-b159-c9172baec444" />
+<img width="1949" height="1226" alt="iissi1diagrama" src="https://github.com/user-attachments/assets/eb163263-e072-4528-a395-3a4d7b643e38" />
 
 
 
@@ -884,47 +884,67 @@ El administrador puede consultar posteriormente la incidencia y actualizar su es
 
 | Requisitos | Entidad(es) implicada(s) | Asociación(es) | Restricción(es) |
 |:---|:---|:---|:---|
-| **R.I.01** | `Usuario` | | Atributos de Usuario obligatorios |
-| **R.I.02** | `Admin`, `Usuario`, `Incidencia` | `gestiona` (Admin-Usuario), `gestiona` (Admin-Incidencia)| `{Completa, disjunta}` (Usuarios) |
-| **R.I.03** | `Conductor`, `Bus` | `conduce` (Conductor-Bus) | `{Completa, disjunta}` (Usuarios) |
-| **R.I.04** | `Cliente`, `Bonobus` | `tiene` (Cliente-Bonobus) | `{Completa, disjunta}` (Usuarios) |
-| **R.I.05** | `Incidencia`, `Conductor` | `notifica` (Conductor-Incidencia) | `estado` (enviada, en proceso, solucionada) |
-| **R.I.06** | `Bus`, `Linea bus` | `tiene` (Linea bus-Bus) | `capacidadrestante >= 0` |
-| **R.I.07** | `Linea bus`, `ParadaLinea` | `tiene` (Linea bus-Parada) | |
-| **R.I.08** | `Parada` | | |
-| **R.I.09**| `ParadaLinea`, `Linea bus`, `Parada`| Asociaciones con tabla intermedia | |
-| **R.I.10** | `ParadaBus`, `Bus`, `Parada` | Asociaciones con tabla intermedia | |
-| **R.I.11** | `Atencion cliente`, `Cliente`, `Admin`| `tiene` (Cliente-Atencion), `gestiona` (Admin) | |
-| **R.I.12** | `Viaje`, `Cliente` | `realiza` (Cliente-Viaje) | |
-| **R.I.13** | `Pagos`, `Viaje` | `hace` (Viaje-Pagos) | `cantidad=0.5` |
-| **R.I.14** | `Bonobus`, `Pagos` | | `{Completa, disjunta}` (Pagos) |
-| **R.I.15** | `Efectivo`, `Pagos` | | `{Completa, disjunta}` (Pagos) |
-| **R.I.16** | `Tarjeta`, `Pagos` | | `{Completa, disjunta}` (Pagos) |
-| **R.F.01** | `Bus`, `ParadaBus` | | |
-| **R.F.02** | `Bus` | | Lectura de `capacidadrestante` |
-| **R.F.03** | `Bus` | | `capacidadrestante <= total` |
-| **R.F.04**| `Bus`, `Cliente` | `sube o baja` (Cliente-Bus) | Actualización de aforo |
-| **R.F.05**| `Linea bus`, `ParadaLinea` | `tiene` (Linea bus-Parada) | Orden numérico estricto |
-| **R.F.06** | `Parada`, `Bus` | | |
-| **R.F.07** | `Pagos`, `Viaje` | `hace` (Viaje-Pagos) | `{Completa, disjunta}` (Pagos) |
-| **R.F.08** | `Bonobus` | | |
-| **R.F.09** | `Viaje`, `Pagos` | `hace` (Viaje-Pagos) | `trasbordo(0..1)` |
-| **R.F.10**| `Bus`, `Incidencia` | `notifica` (Conductor-Incidencia) | |
-| **R.F.12** | `Bonobus` | | `saldo` acumulable |
-| **R.F.16**| `Viaje`, `Parada` | `realiza` (Cliente-Viaje) | Selección de `paradafin` |
-| **R.F.17** | `Conductor`, `Incidencia` | `notifica` (Conductor-Incidencia) | |
-| **R.F.18** | `Conductor`, `Incidencia` | `notifica` (Conductor-Incidencia) | |
-| **R.N.01** | `Bonobus` | | `saldo >= 0.5` |
-| **R.N.02**| `Bus` | | `capacidadrestante = 0` |
-| **R.N.03**| `Bonobus` | | `saldo <= 50` |
-| **R.N.04**| `Bus` | | `capacidadrestante >= 0` |
-| **R.N.05** | `Bonobus`, `Viaje` | `realiza` (Cliente-Viaje) | Límite temporal de validaciones |
-| **R.N.06**| `Viaje`, `Pagos` | `hace` (Viaje-Pagos) | Correspondencia de billetes |
-| **R.N.07** | `Viaje` | `realiza` (Cliente-Viaje) | Margen < 1 hora en `fechahorainicio` |
-| **R.N.08** | `Pagos` | | `cantidad=0.5` |
-| **R.N.09** | `Viaje`, `Parada` | `realiza` (Cliente-Viaje) | Validación activa requerida |
-| **R.N.10**| `Viaje`, `Linea bus` | | Distinta línea para trasbordo |
-| **R.N.11**| `Bonobus` | | Recarga >= 5.00 |
+| **R.I.01** | `Usuario` | | `RN.14` |
+| **R.I.02** | `Admin`, `Usuario`, `Conductor`, `Incidencia` | `contrata` (Admin-Conductor), `gestiona` (Admin-Incidencia) | `{Completa, disjunta}` (Usuarios) |
+| **R.I.03** | `Conductor`, `Usuario`, `Bus` | `conduce` (Conductor-Bus) | `{Completa, disjunta}` (Usuarios) |
+| **R.I.04** | `Cliente`, `Usuario`, `Bonobus` | `tiene` (Cliente-Bonobus) | `{Completa, disjunta}` (Usuarios) |
+| **R.I.05** | `Incidencia`, `Conductor`, `Admin` | `notifica` (Conductor-Incidencia), `gestiona` (Admin-Incidencia) | `RN.15` |
+| **R.I.06** | `Bus`, `Linea bus`, `Conductor` | `tiene` (Linea bus-Bus), `conduce` (Conductor-Bus) | `RN.04`, `RN.14`, `RN.17` |
+| **R.I.07** | `Linea bus`, `Bus`, `Paradalinea`, `Parada` | `tiene` (Linea bus-Bus), `Paradalinea` (Linea bus-Parada) | `RN.14` |
+| **R.I.08** | `Parada` | | `RN.14` |
+| **R.I.09** | `Paradalinea`, `Linea bus`, `Parada` | `Paradalinea` (Linea bus-Parada) | `RN.14` |
+| **R.I.10** | `ParadaBus`, `Bus`, `Paradalinea` | `ParadaBus` (Bus-Paradalinea) | `RN.17` |
+| **R.I.11** | `Atencion cliente`, `Cliente`, `Admin` | `tiene` (Cliente-Atencion cliente), `gestiona` (Admin-Atencion cliente) | `RN.16` |
+| **R.I.12** | `Viaje`, `Bus`, `Bonobus` | `realiza` (Bus-Viaje), `tiene` (Bonobus-Viaje) | `RN.07`, `RN.10`, `RN.13`, `RN.17` |
+| **R.I.13** | `Pago`, `Viaje` | `hace` (Viaje-Pago) | `RN.06`, `RN.08`, `RN.13` |
+| **R.I.14** | `Bonobus`, `Cliente` | `tiene` (Cliente-Bonobus), `tiene` (Bonobus-Viaje) | `RN.03`, `RN.12` |
+| **R.I.15** | `Pago`, `MetodoPago` | | `RN.13` |
+| **R.F.01** | `Bus`, `ParadaBus`, `Paradalinea`, `Parada` | `ParadaBus` (Bus-Paradalinea), `Paradalinea` (Linea bus-Parada) | |
+| **R.F.02** | `Bus` | | `RN.04` |
+| **R.F.03** | `Bus` | | `RN.02`, `RN.04` |
+| **R.F.04** | `Bus`, `Viaje`, `Parada` | `realiza` (Bus-Viaje) | `RN.04` |
+| **R.F.05** | `Linea bus`, `Paradalinea`, `Parada` | `Paradalinea` (Linea bus-Parada) | `RN.14` |
+| **R.F.06** | `Parada`, `Paradalinea`, `Linea bus` | `Paradalinea` (Linea bus-Parada) | `RN.14` |
+| **R.F.07** | `Pago`, `Viaje`, `MetodoPago` | `hace` (Viaje-Pago) | `RN.06`, `RN.08`, `RN.13` |
+| **R.F.08** | `Bonobus`, `Cliente`, `Viaje`, `Pago` | `tiene` (Cliente-Bonobus), `tiene` (Bonobus-Viaje), `hace` (Viaje-Pago) | `RN.01`, `RN.03`, `RN.12`, `RN.13` |
+| **R.F.09** | `Viaje`, `Pago`, `Bonobus`, `Cliente` | `hace` (Viaje-Pago), `tiene` (Bonobus-Viaje), `tiene` (Cliente-Bonobus) | `RN.06`, `RN.07`, `RN.10` |
+| **R.F.10** | `Incidencia`, `Bus`, `Linea bus`, `Conductor` | `tiene` (Bus-Incidencia), `tiene` (Linea bus-Bus), `notifica` (Conductor-Incidencia) | `RN.15` |
+| **R.F.11** | `Bus`, `ParadaBus`, `Paradalinea` | `ParadaBus` (Bus-Paradalinea) | `RN.14` |
+| **R.F.12** | `Bonobus` | | `RN.03`, `RN.11`, `RN.12` |
+| **R.F.13** | `Cliente`, `Parada`, `Paradalinea`, `Linea bus` | `sube o baja` (Cliente-Parada), `Paradalinea` (Linea bus-Parada) | |
+| **R.F.14** | `Paradalinea`, `Linea bus`, `Parada` | `Paradalinea` (Linea bus-Parada) | `RN.14` |
+| **R.F.15** | `ParadaBus`, `Paradalinea`, `Linea bus` | `ParadaBus` (Bus-Paradalinea), `Paradalinea` (Linea bus-Parada) | `RN.17` |
+| **R.F.16** | `Viaje`, `Bus`, `Parada` | `realiza` (Bus-Viaje) | `RN.09` |
+| **R.F.17** | `Incidencia`, `Conductor` | `notifica` (Conductor-Incidencia) | `RN.15` |
+| **R.F.18** | `Incidencia`, `Bus` | `tiene` (Bus-Incidencia) | `RN.15` |
+| **R.F.19** | `Parada`, `Paradalinea`, `ParadaBus`, `Bus`, `Linea bus` | `Paradalinea` (Linea bus-Parada), `ParadaBus` (Bus-Paradalinea), `tiene` (Linea bus-Bus) | `RN.02`, `RN.14` |
+| **R.F.20** | `Bus`, `Linea bus`, `ParadaBus`, `Parada` | `tiene` (Linea bus-Bus), `ParadaBus` (Bus-Paradalinea) | `RN.02`, `RN.04` |
+| **R.F.21** | `ParadaBus`, `Paradalinea`, `Linea bus`, `Parada` | `ParadaBus` (Bus-Paradalinea), `Paradalinea` (Linea bus-Parada) | `RN.14`, `RN.17` |
+| **R.F.22** | `Viaje`, `Pago`, `Bus`, `Linea bus`, `Bonobus`, `Cliente` | `realiza` (Bus-Viaje), `tiene` (Linea bus-Bus), `hace` (Viaje-Pago), `tiene` (Bonobus-Viaje), `tiene` (Cliente-Bonobus) | `RN.06`, `RN.07`, `RN.10` |
+| **R.F.23** | `Pago`, `Viaje`, `Bus`, `Linea bus`, `MetodoPago` | `hace` (Viaje-Pago), `realiza` (Bus-Viaje), `tiene` (Linea bus-Bus) | `RN.06`, `RN.08`, `RN.13` |
+| **R.F.24** | `Bus`, `Linea bus`, `Incidencia` | `tiene` (Linea bus-Bus), `tiene` (Bus-Incidencia) | `RN.15`, `RN.17` |
+| **R.F.25** | `Admin`, `Usuario`, `Atencion cliente`, `Incidencia` | `gestiona` (Admin-Atencion cliente), `gestiona` (Admin-Incidencia) | `RN.15`, `RN.16` |
+| **R.F.26** | `Cliente`, `Usuario`, `Bonobus`, `Viaje`, `Pago` | `tiene` (Cliente-Bonobus), `tiene` (Bonobus-Viaje), `hace` (Viaje-Pago) | `RN.03`, `RN.08`, `RN.12`, `RN.13` |
+| **R.F.27** | `Cliente`, `Bonobus`, `Viaje`, `Bus`, `Linea bus` | `tiene` (Cliente-Bonobus), `tiene` (Bonobus-Viaje), `realiza` (Bus-Viaje), `tiene` (Linea bus-Bus) | `RN.13` |
+| **R.F.28** | `Parada`, `Paradalinea`, `ParadaBus` | `Paradalinea` (Linea bus-Parada), `ParadaBus` (Bus-Paradalinea) | |
+| **R.N.01** | `Bonobus`, `Viaje`, `Pago` | `tiene` (Bonobus-Viaje), `hace` (Viaje-Pago) | Regla de comportamiento (sin anotación) |
+| **R.N.02** | `Bus` | | Regla de comportamiento (sin anotación) |
+| **R.N.03** | `Bonobus` | | Anotación en `Bonobus` |
+| **R.N.04** | `Bus` | | Anotación en `Bus` |
+| **R.N.05** | `Bonobus`, `Viaje` | `tiene` (Bonobus-Viaje) | Regla de comportamiento (sin anotación) |
+| **R.N.06** | `Viaje`, `Pago` | `hace` (Viaje-Pago) | Anotación en `Pago` |
+| **R.N.07** | `Viaje` | | Anotación en `Viaje` |
+| **R.N.08** | `Pago` | | Anotación en `Pago` |
+| **R.N.09** | `Viaje`, `Bus`, `Parada` | `realiza` (Bus-Viaje) | Regla de comportamiento (sin anotación) |
+| **R.N.10** | `Viaje`, `Bus`, `Linea bus` | `realiza` (Bus-Viaje), `tiene` (Linea bus-Bus) | Anotación en `Viaje` |
+| **R.N.11** | `Bonobus` | | Regla de comportamiento (sin anotación) |
+| **R.N.12** | `Bonobus` | | Anotación en `Bonobus` |
+| **R.N.13** | `Pago`, `Viaje`, `Bonobus`, `MetodoPago` | `hace` (Viaje-Pago), `tiene` (Bonobus-Viaje) | Anotación en `Pago` |
+| **R.N.14** | `Usuario`, `Bus`, `Linea bus`, `Parada`, `Paradalinea` | | Anotaciones en `Usuario`, `Bus`, `Linea bus`, `Parada` y `Paradalinea` |
+| **R.N.15** | `Incidencia` | | Anotación en `Incidencia` |
+| **R.N.16** | `Atencion cliente` | | Anotación en `Atencion cliente` |
+| **R.N.17** | `Viaje`, `ParadaBus`, `Bus` | | Anotaciones en `Viaje`, `ParadaBus` y `Bus` |
+
 
 -- fin entregable 2 --
 
