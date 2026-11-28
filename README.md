@@ -324,56 +324,125 @@ Como cliente quiero saber con qué método se ha realizado cada pago, que puede 
 
 #### 4.1.2. Reglas de negocio
 
-##### RN.01. Saldo suficiente: 
-Para que una validación NFC sea exitosa, el saldo del bonobús virtual debe ser igual o superior al coste de la tarifa vigente
+#### RN.01. Saldo suficiente
+Para que una validación NFC sea exitosa, el saldo del bonobús virtual debe ser igual o superior al coste de la tarifa vigente.
 
-##### RN.02. Autobús completo:
-Si el número de validaciones menos el número de bajadas iguala la capacidad máxima del autobús, el autobús se considera completo (capacidad restante igual a 0) y se ocultará el tiempo de llegada para los usuarios de la siguiente parada.
+**Pruebas de aceptación**
+- Comprobar que, con un saldo de 0,50 € y una tarifa de 0,50 €, la validación NFC se acepta y el saldo queda en 0,00 €.
+- Verificar que, con un saldo de 0,30 €, la validación se rechaza, el saldo no cambia y no se registra ningún viaje.
 
-##### RN.03. Límite de saldo:
-El saldo máximo acumulable en un bonobús virtual recargable no podrá superar los 50€.
+#### RN.02. Autobús completo
+Si la capacidad restante de un autobús llega a 0, el autobús se considera completo y se ocultará el tiempo de llegada para los usuarios de la siguiente parada.
 
-##### RN.04. Aforo lógico: 
+**Pruebas de aceptación**
+- Comprobar que un autobús con capacidad máxima 40 y capacidad restante 1 queda con capacidad restante 0 cuando sube un cliente, se identifica como completo y deja de mostrarse su tiempo de llegada.
+- Verificar que un autobús con capacidad restante 5 no se considera completo y su tiempo de llegada se sigue mostrando.
+
+#### RN.03. Límite de saldo
+El saldo máximo acumulable en un bonobús virtual recargable no podrá superar los 50 €.
+
+**Pruebas de aceptación**
+- Comprobar que, con un saldo de 45 €, una recarga de 5 € se acepta y el saldo queda en 50 €.
+- Verificar que, con un saldo de 46 €, una recarga de 5 € se rechaza y el saldo sigue en 46 €.
+
+#### RN.04. Aforo lógico
 El número actual de pasajeros a bordo de un autobús nunca puede ser un valor negativo y la capacidad restante no puede ser mayor que la capacidad máxima.
 
-##### RN.05. Bloqueo antifraude: 
+**Pruebas de aceptación**
+- Comprobar que, con capacidad restante 40 y capacidad máxima 40 (autobús vacío), no se admite una bajada: la capacidad restante sigue en 40.
+- Verificar que, con capacidad restante 0, no se admite una subida: la capacidad restante nunca queda en negativo.
+
+#### RN.05. Bloqueo antifraude
 Si el sistema registra más de cinco validaciones consecutivas del mismo título de transporte en la misma máquina en menos de 2 minutos, el bonobús virtual se bloqueará temporalmente.
 
-##### RN.06. Descuento en el trasbordo:
+**Pruebas de aceptación**
+- Comprobar que seis validaciones consecutivas del mismo bonobús en la misma máquina en 90 segundos bloquean temporalmente el bonobús.
+- Verificar que cinco validaciones en 90 segundos, o seis validaciones repartidas en más de 2 minutos, no bloquean el bonobús.
+
+#### RN.06. Descuento en el trasbordo
 Al pagar varios billetes con el mismo bonobús, el sistema solo aplicará el descuento de trasbordo a un número de validaciones igual al de viajes abonados en el autobús de origen. El viaje en trasbordo cuesta 0,00 €.
 
-##### RN.07. Hora de descuento de trasbordo:
-Para que se efectue el descuento del trasbordo tiene que pasar menos de 1 hora entre los inicios de ambos viajes.
+**Pruebas de aceptación**
+- Comprobar que, tras un viaje pagado en la línea 1, un segundo viaje con el mismo bonobús en la línea 2 a los 40 minutos se registra como trasbordo con importe 0,00 €.
+- Verificar que, con un único viaje pagado en la línea 1 y dos validaciones posteriores en la línea 2 dentro de la hora, solo una se registra como trasbordo y la otra paga 0,50 €.
 
-#### RN.08. Tarifa base por viaje:
-La tarifa base es 0,50 € para todo viaje que no sea transbordo.
+#### RN.07. Hora de descuento de trasbordo
+Para que se efectúe el descuento del trasbordo tiene que pasar menos de 1 hora entre los inicios de ambos viajes.
 
-#### RN.09. Validación para solicitar parada de bajada:
+**Pruebas de aceptación**
+- Comprobar que dos viajes en líneas distintas que empiezan a las 10:00 y a las 10:59 aplican trasbordo en el segundo.
+- Verificar que dos viajes en líneas distintas que empiezan a las 10:00 y a las 11:00 no aplican trasbordo, porque 60 minutos no es menos de 1 hora.
+
+#### RN.08. Tarifa base por viaje
+La tarifa base es 0,50 € para todo viaje que no sea trasbordo.
+
+**Pruebas de aceptación**
+- Comprobar que el pago de un viaje que no es trasbordo tiene cantidad 0,50 €.
+- Verificar que el pago de un viaje con trasbordo no cobra la tarifa base y tiene cantidad 0,00 €.
+
+#### RN.09. Validación para solicitar parada de bajada
 Un pasajero solo podrá solicitar una parada de bajada desde la app si cuenta con una validación activa en ese mismo autobús y la parada seleccionada es posterior a la última parada superada por el vehículo.
 
-#### RN.10. Cambio de línea en el transbordo:
-El descuento por transbordo solo se aplicará si la segunda validación se realiza en una línea de autobús distinta a la del primer viaje.
+**Pruebas de aceptación**
+- Comprobar que un cliente con un viaje en curso en un autobús cuya última parada superada es la B puede solicitar la parada C, y la solicitud se acepta.
+- Verificar que se rechaza la solicitud de la parada A (anterior a la B), y también la de un cliente sin viaje en curso en ese autobús.
 
-#### RN.11. Importe mínimo de recarga:
-Las recargas de saldo del bonobús virtual desde la aplicación deberán ser de un importe mínimo de 5,00€.
+#### RN.10. Cambio de línea en el trasbordo
+El descuento por trasbordo solo se aplicará si la segunda validación se realiza en una línea de autobús distinta a la del primer viaje.
 
-#### RN.12. Saldo no negativo:
+**Pruebas de aceptación**
+- Comprobar que un viaje en la línea 1 y otro en la línea 2 a los 30 minutos aplican trasbordo en el segundo.
+- Verificar que un viaje en la línea 1 y otro en la misma línea 1 a los 30 minutos no aplican trasbordo y el segundo paga 0,50 €.
+
+#### RN.11. Importe mínimo de recarga
+Las recargas de saldo del bonobús virtual desde la aplicación deberán ser de un importe mínimo de 5,00 €.
+
+**Pruebas de aceptación**
+- Comprobar que una recarga de 5,00 € sobre un saldo de 10 € se acepta y el saldo queda en 15 €.
+- Verificar que una recarga de 4,99 € se rechaza y el saldo no cambia.
+
+#### RN.12. Saldo no negativo
 El saldo no puede ser menor que 0.
 
-#### RN.13. Coherencia del método de pago:
+**Pruebas de aceptación**
+- Comprobar que un bonobús con saldo 0,50 € puede pagar un viaje de 0,50 € y queda con saldo 0,00 €.
+- Verificar que un pago de 0,50 € con un saldo de 0,30 € se rechaza y el saldo sigue en 0,30 €.
+
+#### RN.13. Coherencia del método de pago
 El método de pago de un viaje es BONOBUS si y solo si el viaje está asociado a un bonobús. Únicamente en ese caso se descuenta el importe del saldo del bonobús.
 
-### RN.14. Identificadores únicos:
+**Pruebas de aceptación**
+- Comprobar que un viaje asociado a un bonobús tiene método BONOBUS y se descuenta su importe del saldo.
+- Verificar que un viaje en efectivo o con tarjeta no tiene bonobús y no modifica el saldo de ningún bonobús, y que se rechaza un pago con método BONOBUS sin bonobús asociado.
+
+#### RN.14. Identificadores únicos
 No puede haber dos usuarios con el mismo email, dos autobuses con la misma matrícula, dos paradas con el mismo código ni dos líneas con el mismo número. Dentro de una misma línea, tampoco puede haber dos paradas con el mismo número de orden.
 
-### RN.15. Estados de incidencia:
+**Pruebas de aceptación**
+- Comprobar que se rechaza registrar un segundo usuario con un email ya existente, y lo mismo con una matrícula, un código de parada o un número de línea repetidos.
+- Verificar que dos paradas de la misma línea no pueden tener el mismo número de orden, pero sí pueden tenerlo dos paradas de líneas distintas.
+
+#### RN.15. Estados de incidencia
 El estado de una incidencia solo puede ser "enviada", "en proceso" o "solucionada". Toda incidencia se registra inicialmente con estado "enviada".
 
-### RN.16. Estados de atención al cliente:
+**Pruebas de aceptación**
+- Comprobar que una incidencia nueva se registra con estado "enviada" y puede pasar a "en proceso" y a "solucionada".
+- Verificar que se rechaza un estado que no sea "enviada", "en proceso" o "solucionada", como "pendiente".
+
+#### RN.16. Estados de atención al cliente
 El estado de una petición de atención al cliente solo puede ser "en espera", "procesando" o "finalizada".
 
-### RN.17. Coherencia temporal:
+**Pruebas de aceptación**
+- Comprobar que una petición de atención al cliente puede tener los estados "en espera", "procesando" y "finalizada".
+- Verificar que se rechaza un estado distinto de esos tres, como "cancelada".
+
+#### RN.17. Coherencia temporal
 La fecha y hora de fin de un viaje no puede ser anterior a la de su inicio. La hora de salida de una parada no puede ser anterior a la hora de llegada. La fecha de la próxima ITV de un autobús es posterior a su fecha de matriculación.
+
+**Pruebas de aceptación**
+- Comprobar que un viaje que empieza a las 10:00 y termina a las 10:25 se acepta.
+- Verificar que se rechaza un viaje con inicio a las 10:00 y fin a las 09:55, y un paso por parada con hora de salida anterior a la de llegada.
+- Verificar que se rechaza un autobús matriculado el 01/03/2020 con la fecha de próxima ITV anterior a esa fecha.
 
 
 
