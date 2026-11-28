@@ -88,6 +88,9 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 ## 4. Catálogo de requisitos
 
 ### 4.1. Requisitos funcionales
+
+Todos los requisitos funcionales son consultas que los usuarios pueden realizar sobre el sistema. Las consultas R.F.19 a R.F.28 son consultas complejas: combinan información de varias entidades y requieren agregaciones con agrupación, subconsultas, uniones, comparaciones entre filas de una misma entidad o condiciones de ausencia y de totalidad.
+
 #### R.F.01. Ubicación
 - Como usuario quiero consultar la última parada registrada de un autobús, para calcular mejor el tiempo de espera en la parada.
 
@@ -105,14 +108,14 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 #### R.F.03. Capacidad máxima
 - Como usuario quiero consultar la capacidad máxima de un autobús y si está completo, para no esperar un autobús en el que no podré subir.
 
-**Pruebas de acceptación**
+**Pruebas de aceptación**
 - Comprobar que la consulta devuelve la capacidad máxima registrada en la ficha del autobús.
 - Verificar que un autobús con capacidad restante igual a 0 se identifica como completo (RN.02).
 
 #### R.F.04. Registro Autobús
 - Como administrador quiero consultar, para un autobús y un día, cuántos pasajeros han subido y cuántos han bajado en cada parada, para auditar su aforo.
 
-**Pruebas de acceptación**
+**Pruebas de aceptación**
 
 - Comprobar que, si 6 viajes del autobús comienzan en la Parada B y 4 terminan en ella, la consulta devuelve 6 subidas y 4 bajadas para esa parada.
 - Verificar que solo se cuentan los viajes del autobús y del día indicados.
@@ -127,7 +130,7 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 #### R.F.06. Paradas
 - Como usuario quiero consultar el nombre, la calle y el código de una parada y las líneas que pasan por ella, para saber qué autobuses puedo coger allí.
 
-**Pruebas de acceptación**
+**Pruebas de aceptación**
 - Comprobar que, al consultar una parada, la consulta devuelve todas las líneas que la incluyen.
 - Verificar que una parada que no pertenece a ninguna línea devuelve sus datos y ninguna línea.
 
@@ -145,7 +148,7 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 - Comprobar que, tras un viaje de 0,50 € con un saldo inicial de 1,50 €, la consulta muestra un saldo de 1,00 € y ese viaje entre los pagados con el bonobús.
 - Verificar que una validación rechazada por saldo insuficiente no aparece entre los viajes, porque no se registra ningún viaje.
 
-#### R.F.09. Trasbordo
+#### R.F.09. Trasbordos
 - Como cliente quiero consultar los viajes en los que se me ha aplicado transbordo, con la línea de cada viaje, para comprobar mis descuentos.
 
 **Pruebas de aceptación**
@@ -166,42 +169,42 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 - Comprobar que, en una línea con las paradas A, B, C y D, un autobús cuya última parada registrada es la B tiene 2 paradas restantes hasta la D.
 - Verificar que, si la parada elegida es anterior o igual a la última registrada por el autobús, la consulta no devuelve resultados. El tiempo estimado en minutos se consulta en R.F.19.
 
-#### R.F.12. Recarga de bonobús
+#### R.F.12. Saldo e importe máximo recargable
 - Como cliente quiero consultar el saldo de mi bonobús y el importe máximo que puedo recargar, para saber cuánto puedo añadir desde la aplicación.
 
 **Pruebas de aceptación**
 - Comprobar que, con un saldo de 44 €, la consulta indica un importe máximo recargable de 6 € y que una recarga de 5 € es posible (RN.03, RN.11).
 - Verificar que, con un saldo de 48 €, el importe máximo recargable es 2 €, inferior al mínimo de 5 €, por lo que no se permite recargar.
 
-#### R.F.13. Paradas y líneas favoritas
+#### R.F.13. Paradas habituales del cliente
 - Como cliente quiero consultar las paradas en las que suelo subir o bajar y las líneas que pasan por ellas, para acceder más rápido a ellas.
 
 **Pruebas de aceptación**
 - Comprobar que, para un cliente asociado a las paradas A y B, la consulta devuelve esas dos paradas con las líneas que pasan por cada una.
 - Verificar que no se devuelven paradas asociadas a otros clientes.
 
-#### R.F.14. Cambio por eventos
+#### R.F.14. Líneas entre dos paradas
 - Como usuario quiero consultar las líneas que unen dos paradas, en ese sentido, para elegir una alternativa cuando una línea no está disponible.
 
 **Pruebas de aceptación**
 - Comprobar que, para ir de la parada A a la C, se devuelven las líneas en las que A tiene un número de orden menor que C.
 - Verificar que no se devuelven las líneas que pasan por C antes que por A.
 
-#### R.F.15. Historial de velocidad en hora punta
+#### R.F.15. Tiempos entre paradas en una franja horaria
 - Como administrador quiero consultar los tiempos que han tardado los autobuses entre dos paradas consecutivas de una línea dentro de una franja horaria, para detectar los tramos con más retraso.
 
 **Pruebas de aceptación**
 - Comprobar que, para el tramo A–B y la franja de 8:00 a 9:00, se devuelven todos los pasos registrados en esa franja (por ejemplo, de 4 y 6 minutos).
 - Verificar que se excluyen los pasos de otras franjas horarias y los de paradas no consecutivas.
 
-#### R.F.16. Parada bajada
+#### R.F.16. Paradas de destino de los viajes en curso
 - Como conductor quiero consultar las paradas de destino de los viajes en curso de mi autobús, con el número de pasajeros que bajan en cada una, para no pasarme ninguna.
 
 **Pruebas de aceptación**
 - Comprobar que, si dos viajes en curso tienen como parada final la Parada C, la consulta devuelve la Parada C con 2 pasajeros.
 - Verificar que no se tienen en cuenta los viajes ya finalizados ni los de otros autobuses.
 
-#### R.F.17. Aviso retraso
+#### R.F.17. Incidencias notificadas por el conductor
 - Como conductor quiero consultar las incidencias que he notificado, con su fecha y hora, motivo y estado, para saber si han sido atendidas.
 
 **Pruebas de aceptación**
@@ -241,7 +244,7 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 
 
 **Pruebas de aceptación**
-- Comprobar que un viaje en la línea 1 a las 10:00 y otro en la línea 2 a las 10:40 aparecen como par con transbordo aplicado (importe 0,00 €), y que otro par a las 10:00 y 10:30 con `trasbordo` falso aparece como transbordo no aplicado (RN.06, RN.07, RN.10).
+- Comprobar que un viaje en la línea 1 a las 10:00 y otro en la línea 2 a las 10:40 aparecen como par con transbordo aplicado (importe 0,00 €), y que otro par a las 10:00 y 10:30 con el pago no marcado como trasbordo aparece como transbordo no aplicado (RN.06, RN.07, RN.10).
 - Verificar que no aparecen los pares de viajes en la misma línea ni los separados por 60 minutos o más.
 
 #### R.F.23. Recaudación por línea y método de pago
@@ -337,7 +340,7 @@ El número actual de pasajeros a bordo de un autobús nunca puede ser un valor n
 Si el sistema registra más de cinco validaciones consecutivas del mismo título de transporte en la misma máquina en menos de 2 minutos, el bonobús virtual se bloqueará temporalmente.
 
 ##### RN.06. Descuento en el trasbordo:
-Al pagar varios billetes con el mismo bonobús, el sistema solo aplicará el descuento de transbordo a un número de validaciones igual al de viajes abonados en el autobús de origen. El viaje en transbordo cuesta 0,00 €.
+Al pagar varios billetes con el mismo bonobús, el sistema solo aplicará el descuento de trasbordo a un número de validaciones igual al de viajes abonados en el autobús de origen. El viaje en trasbordo cuesta 0,00 €.
 
 ##### RN.07. Hora de descuento de trasbordo:
 Para que se efectue el descuento del trasbordo tiene que pasar menos de 1 hora entre los inicios de ambos viajes.
@@ -373,7 +376,6 @@ El estado de una petición de atención al cliente solo puede ser "en espera", "
 La fecha y hora de fin de un viaje no puede ser anterior a la de su inicio. La hora de salida de una parada no puede ser anterior a la hora de llegada. La fecha de la próxima ITV de un autobús es posterior a su fecha de matriculación.
 
 
-### 4.2. Mapa de historias de usuario (opcional)
 
 ### 4.3. Requisitos no funcionales
 
@@ -665,7 +667,7 @@ El administrador puede consultar posteriormente la incidencia y actualizar su es
 
 ### 7.1. Diagramas de clases UML
 
-<img width="1949" height="1226" alt="iissi1diagrama" src="https://github.com/user-attachments/assets/eb163263-e072-4528-a395-3a4d7b643e38" />
+<img width="1946" height="1195" alt="iissi1diagrama-v2" src="https://github.com/user-attachments/assets/0f68855d-4cf7-4286-a593-1a42f4e56273" />
 
 
 
@@ -886,14 +888,14 @@ El administrador puede consultar posteriormente la incidencia y actualizar su es
 | **R.I.09** | `Paradalinea`, `Linea bus`, `Parada` | `Paradalinea` (Linea bus-Parada) | `RN.14` |
 | **R.I.10** | `ParadaBus`, `Bus`, `Paradalinea` | `ParadaBus` (Bus-Paradalinea) | `RN.17` |
 | **R.I.11** | `Atencion cliente`, `Cliente`, `Admin` | `tiene` (Cliente-Atencion cliente), `gestiona` (Admin-Atencion cliente) | `RN.16` |
-| **R.I.12** | `Viaje`, `Bus`, `Bonobus` | `realiza` (Bus-Viaje), `tiene` (Bonobus-Viaje) | `RN.07`, `RN.10`, `RN.13`, `RN.17` |
+| **R.I.12** | `Viaje`, `Bus`, `Bonobus`, `Parada` | `realiza` (Bus-Viaje), `tiene` (Bonobus-Viaje) | `RN.07`, `RN.10`, `RN.13`, `RN.17` |
 | **R.I.13** | `Pago`, `Viaje` | `hace` (Viaje-Pago) | `RN.06`, `RN.08`, `RN.13` |
 | **R.I.14** | `Bonobus`, `Cliente` | `tiene` (Cliente-Bonobus), `tiene` (Bonobus-Viaje) | `RN.03`, `RN.12` |
 | **R.I.15** | `Pago`, `MetodoPago` | | `RN.13` |
 | **R.F.01** | `Bus`, `ParadaBus`, `Paradalinea`, `Parada` | `ParadaBus` (Bus-Paradalinea), `Paradalinea` (Linea bus-Parada) | |
 | **R.F.02** | `Bus` | | `RN.04` |
 | **R.F.03** | `Bus` | | `RN.02`, `RN.04` |
-| **R.F.04** | `Bus`, `Viaje`, `Parada` | `realiza` (Bus-Viaje) | `RN.04` |
+| **R.F.04** | `Bus`, `Viaje`, `Parada` | `realiza` (Bus-Viaje) |  |
 | **R.F.05** | `Linea bus`, `Paradalinea`, `Parada` | `Paradalinea` (Linea bus-Parada) | `RN.14` |
 | **R.F.06** | `Parada`, `Paradalinea`, `Linea bus` | `Paradalinea` (Linea bus-Parada) | `RN.14` |
 | **R.F.07** | `Pago`, `Viaje`, `MetodoPago` | `hace` (Viaje-Pago) | `RN.06`, `RN.08`, `RN.13` |
@@ -905,7 +907,7 @@ El administrador puede consultar posteriormente la incidencia y actualizar su es
 | **R.F.13** | `Cliente`, `Parada`, `Paradalinea`, `Linea bus` | `sube o baja` (Cliente-Parada), `Paradalinea` (Linea bus-Parada) | |
 | **R.F.14** | `Paradalinea`, `Linea bus`, `Parada` | `Paradalinea` (Linea bus-Parada) | `RN.14` |
 | **R.F.15** | `ParadaBus`, `Paradalinea`, `Linea bus` | `ParadaBus` (Bus-Paradalinea), `Paradalinea` (Linea bus-Parada) | `RN.17` |
-| **R.F.16** | `Viaje`, `Bus`, `Parada` | `realiza` (Bus-Viaje) | `RN.09` |
+| **R.F.16** | `Viaje`, `Bus`, `Parada` | `realiza` (Bus-Viaje) |  |
 | **R.F.17** | `Incidencia`, `Conductor` | `notifica` (Conductor-Incidencia) | `RN.15` |
 | **R.F.18** | `Incidencia`, `Bus` | `tiene` (Bus-Incidencia) | `RN.15` |
 | **R.F.19** | `Parada`, `Paradalinea`, `ParadaBus`, `Bus`, `Linea bus` | `Paradalinea` (Linea bus-Parada), `ParadaBus` (Bus-Paradalinea), `tiene` (Linea bus-Bus) | `RN.02`, `RN.14` |
@@ -915,7 +917,7 @@ El administrador puede consultar posteriormente la incidencia y actualizar su es
 | **R.F.23** | `Pago`, `Viaje`, `Bus`, `Linea bus`, `MetodoPago` | `hace` (Viaje-Pago), `realiza` (Bus-Viaje), `tiene` (Linea bus-Bus) | `RN.06`, `RN.08`, `RN.13` |
 | **R.F.24** | `Bus`, `Linea bus`, `Incidencia` | `tiene` (Linea bus-Bus), `tiene` (Bus-Incidencia) | `RN.15`, `RN.17` |
 | **R.F.25** | `Admin`, `Usuario`, `Atencion cliente`, `Incidencia` | `gestiona` (Admin-Atencion cliente), `gestiona` (Admin-Incidencia) | `RN.15`, `RN.16` |
-| **R.F.26** | `Cliente`, `Usuario`, `Bonobus`, `Viaje`, `Pago` | `tiene` (Cliente-Bonobus), `tiene` (Bonobus-Viaje), `hace` (Viaje-Pago) | `RN.03`, `RN.08`, `RN.12`, `RN.13` |
+| **R.F.26** | `Cliente`, `Usuario`, `Bonobus`, `Viaje`, `Pago` | `tiene` (Cliente-Bonobus), `tiene` (Bonobus-Viaje), `hace` (Viaje-Pago) | `RN.08`, `RN.12`, `RN.13` |
 | **R.F.27** | `Cliente`, `Bonobus`, `Viaje`, `Bus`, `Linea bus` | `tiene` (Cliente-Bonobus), `tiene` (Bonobus-Viaje), `realiza` (Bus-Viaje), `tiene` (Linea bus-Bus) | `RN.13` |
 | **R.F.28** | `Parada`, `Paradalinea`, `ParadaBus` | `Paradalinea` (Linea bus-Parada), `ParadaBus` (Bus-Paradalinea) | |
 | **R.N.01** | `Bonobus`, `Viaje`, `Pago` | `tiene` (Bonobus-Viaje), `hace` (Viaje-Pago) | Regla de comportamiento (sin anotación) |
