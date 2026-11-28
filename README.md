@@ -91,21 +91,21 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 #### R.F.01. Ubicación
 - Como usuario quiero consultar la última parada registrada de un autobús, para calcular mejor el tiempo de espera en la parada.
 
-**Prueba de aceptación**
+**Pruebas de aceptación**
 - Comprobar que, tras registrarse el paso de un autobús por una parada, la consulta devuelve el nombre y el número de orden de esa parada como la última registrada.
 - Verificar que, si el autobús todavía no tiene ningún paso registrado, la consulta no devuelve resultados.
 
 #### R.F.02. Capacidad del autobús
 - Como usuario quiero consultar cuántos pasajeros lleva un autobús y cuántas plazas libres tiene, para saber si voy a caber.
 
-**Prueba de aceptación**
+**Pruebas de aceptación**
 - Comprobar que, con capacidad máxima 40 y capacidad restante 18, la consulta devuelve 22 pasajeros a bordo y 18 plazas libres.
 - Verificar que la capacidad restante disminuye en 1 cuando un cliente sube al autobús y aumenta en 1 cuando baja..
 
 #### R.F.03. Capacidad máxima
 - Como usuario quiero consultar la capacidad máxima de un autobús y si está completo, para no esperar un autobús en el que no podré subir.
 
-**Prueba de acceptación**
+**Pruebas de acceptación**
 - Comprobar que la consulta devuelve la capacidad máxima registrada en la ficha del autobús.
 - Verificar que un autobús con capacidad restante igual a 0 se identifica como completo (RN.02).
 
@@ -217,7 +217,6 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 
 #### R.F.19. Llegadas previstas a una parada
 - Como usuario quiero consultar, para una parada, los autobuses de las líneas que pasan por ella y que aún no la han alcanzado, con los minutos estimados de llegada, para decidir cuándo salir. El tiempo estimado se calcula sumando el tiempo medio histórico de los tramos que le quedan por recorrer desde su última parada registrada.
-- Subconsulta para obtener la última parada de cada autobús, medias históricas sobre paradas consecutivas y unión de `Parada`, `Paradalinea`, `ParadaBus`, `Bus` y `Linea bus`.
 
 **Pruebas de aceptación**
 - Comprobar que, en una línea con las paradas A, B, C y D, un autobús cuya última parada es la B y un tiempo medio histórico de 3 minutos por tramo, la Parada D muestra 6 minutos de espera.
@@ -225,7 +224,6 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 
 #### R.F.20. Autobuses con ocupación alta
 - Como administrador quiero consultar, por línea, los autobuses cuya ocupación supera el 80 %, con su porcentaje, su nivel (alta o completo) y su última parada registrada, para valorar refuerzos del servicio.
-- Porcentaje calculado a partir de `capacidadMaxima` y `capacidadrestante`, clasificación por niveles y subconsulta para la última parada.
 
 **Pruebas de aceptación**
 - Comprobar que un autobús de 40 plazas con capacidad restante 4 aparece (90 %, alta) y que uno con capacidad restante 18 no aparece (55 %).
@@ -233,7 +231,6 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 
 #### R.F.21. Tiempo medio histórico por tramo
 - Como administrador quiero consultar el tiempo medio que tardan los autobuses entre cada par de paradas consecutivas de una línea, por día de la semana y franja horaria, para calcular previsiones realistas.
-- Autounión de `ParadaBus` entre paradas de orden consecutivo del mismo autobús, media de diferencias de tiempo y agrupación por dos criterios.
 
 **Pruebas de aceptación**
 - Comprobar que dos pasos por el tramo A–B un lunes entre las 8:00 y las 9:00, de 4 y 6 minutos, dan un tiempo medio de 5 minutos para ese día y franja.
@@ -241,7 +238,7 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 
 #### R.F.22. Revisión de transbordos
 - Como administrador quiero consultar los pares de viajes pagados con un mismo bonobús, en líneas distintas y con menos de 60 minutos de diferencia, indicando si el pago del segundo viaje está marcado como transbordo, para detectar descuentos mal aplicados.
-- Autounión de `Viaje`, acceso a la línea de cada viaje a través de `Bus`, comparación de fechas y contraste con `Pago`.
+
 
 **Pruebas de aceptación**
 - Comprobar que un viaje en la línea 1 a las 10:00 y otro en la línea 2 a las 10:40 aparecen como par con transbordo aplicado (importe 0,00 €), y que otro par a las 10:00 y 10:30 con `trasbordo` falso aparece como transbordo no aplicado (RN.06, RN.07, RN.10).
@@ -249,7 +246,6 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 
 #### R.F.23. Recaudación por línea y método de pago
 - Como administrador quiero consultar, en un periodo, el número de viajes y el importe recaudado por línea y método de pago, para analizar la recaudación.
-- Unión de `Pago`, `Viaje`, `Bus` y `Linea bus`, agregaciones y agrupación por línea y método de pago.
 
 **Pruebas de aceptación**
 - Comprobar que 10 pagos de 0,50 € en efectivo en una línea dan 10 viajes y 5,00 € para el método EFECTIVO.
@@ -257,7 +253,6 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 
 #### R.F.24. Flota con ITV próxima e incidencias abiertas
 - Como administrador quiero consultar los autobuses con la ITV vencida o que vence en los próximos 30 días, con su línea y el número de incidencias sin resolver, para garantizar que cumplen la normativa.
-- Unión externa con `Incidencia`, recuento condicional por estado y filtro por fechas.
 
 **Pruebas de aceptación**
 - Comprobar que un autobús con la ITV vencida hace 5 días aparece como "vencida" y otro que vence en 20 días aparece como "próxima".
@@ -265,7 +260,6 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 
 #### R.F.25. Carga de trabajo de los administradores
 - Como administrador quiero consultar, por cada administrador, el número de peticiones de atención al cliente en espera o procesando y de incidencias enviadas o en proceso que gestiona, con el total, para repartir el trabajo.
-- Unión de resultados de `Atencion cliente` e `Incidencia`, agrupación por administrador e inclusión de los administradores sin carga.
 
 **Pruebas de aceptación**
 - Comprobar que un administrador con 2 peticiones de atención en espera y 1 incidencia en proceso aparece con un total de 3.
@@ -273,7 +267,6 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 
 #### R.F.26. Clientes con saldo insuficiente para su uso habitual
 - Como administrador quiero consultar los bonobuses no ilimitados cuyo saldo es inferior al gasto semanal medio de los viajes pagados con ellos en las últimas 4 semanas, para sugerir una recarga a sus clientes.
-- Subconsulta con agregación por bonobús (suma de los pagos con método BONOBUS entre 4) comparada con el saldo.
 
 **Pruebas de aceptación**
 - Comprobar que un bonobús con 8 viajes de 0,50 € en las últimas 4 semanas (1,00 € por semana) y saldo de 0,80 € aparece, y que con un saldo de 1,50 € no aparece.
@@ -281,7 +274,6 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 
 #### R.F.27. Clientes que han usado todas las líneas
 - Como administrador quiero consultar los clientes con al menos un viaje pagado con bonobús en cada línea que tiene autobuses asignados, para identificar a los usuarios más activos de la red.
-- División relacional con doble negación de existencia sobre `Cliente`, `Bonobus`, `Viaje`, `Bus` y `Linea bus`.
 
 **Pruebas de aceptación**
 - Comprobar que, con 3 líneas con autobuses asignados, un cliente con viajes con bonobús en las 3 aparece.
@@ -289,7 +281,6 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 
 #### R.F.28. Paradas sin servicio reciente
 - Como administrador quiero consultar las paradas por las que no ha pasado ningún autobús en las últimas 2 horas, para detectar cortes o zonas sin cobertura.
-- Negación de existencia sobre `Parada`, `Paradalinea` y `ParadaBus` con filtro temporal.
 
 **Pruebas de aceptación**
 - Comprobar que una parada cuyo último paso fue hace 2 días aparece y que una con un paso hace 1 hora no aparece.
@@ -322,7 +313,7 @@ Como cliente quiero poder acceder a la atención al cliente, indicando la fechay
 ##### R.I.12. Viaje
 Como cliente quiero poder registrar mis viajes, con la fecha y hora de inicio, la fecha y hora de fin, la parada inicio y la parada fin, para poder realizar los pagos correspondientes, y para poder actualizar la capacidad del bus; el cliente se identifica a través del bonobús, los viajes en efectivo o con tarjeta no tienen cliente asociado.
 ##### R.I.13. Pago
-Como cliente quiero poder registrar mis pagos, con la cantidad correspondiente que por defecto será 0.5€ y si es o no trasbordo, para poder gestiarlos.
+Como cliente quiero poder registrar mis pagos, con la cantidad correspondiente (por defecto 0,50 €), si es o no transbordo y su método de pago, para poder gestionarlos.
 ##### R.I.14. Bonobus
 Como cliente quiero saber si mi pago se ha realizado con bonobus, así como el saldo restante, si es o no ilimitado y si está vinculado a NFC, para poder gestionar mi dinero.
 ##### R.I.15. Método de pago
@@ -334,7 +325,7 @@ Como cliente quiero saber con qué método se ha realizado cada pago, que puede 
 Para que una validación NFC sea exitosa, el saldo del bonobús virtual debe ser igual o superior al coste de la tarifa vigente
 
 ##### RN.02. Autobús completo:
-Si el número de validaciones menos el número de bajadas iguala la capacidad máxima del autobús, el estado de ocupación pasará automáticamente a "Completo" y se ocultará el tiempo de llegada para los usuarios de la siguiente parada.
+Si el número de validaciones menos el número de bajadas iguala la capacidad máxima del autobús, el autobús se considera completo (capacidad restante igual a 0) y se ocultará el tiempo de llegada para los usuarios de la siguiente parada.
 
 ##### RN.03. Límite de saldo:
 El saldo máximo acumulable en un bonobús virtual recargable no podrá superar los 50€.
@@ -346,7 +337,7 @@ El número actual de pasajeros a bordo de un autobús nunca puede ser un valor n
 Si el sistema registra más de cinco validaciones consecutivas del mismo título de transporte en la misma máquina en menos de 2 minutos, el bonobús virtual se bloqueará temporalmente.
 
 ##### RN.06. Descuento en el trasbordo:
-Al pagar varios billetes con el mismo bonobús, el sistema solo aplicará el descuento de transbordo a un número de validaciones igual al de viajes abonados en el autobús de origen, el viaje en transbordo cuesta 0,00 €.
+Al pagar varios billetes con el mismo bonobús, el sistema solo aplicará el descuento de transbordo a un número de validaciones igual al de viajes abonados en el autobús de origen. El viaje en transbordo cuesta 0,00 €.
 
 ##### RN.07. Hora de descuento de trasbordo:
 Para que se efectue el descuento del trasbordo tiene que pasar menos de 1 hora entre los inicios de ambos viajes.
