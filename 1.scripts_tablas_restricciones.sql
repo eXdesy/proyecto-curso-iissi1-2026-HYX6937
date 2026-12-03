@@ -1,0 +1,195 @@
+
+-- ==========================================================
+-- 1. JERARQUÍA DE USUARIOS ({Completa, disjunta})
+-- ==========================================================
+
+CREATE TABLE usuario (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    apellidos VARCHAR(150) NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    contrasena VARCHAR(255) NOT NULL,
+    fecha_registro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    tipo_usuario ENUM('ADMIN', 'CONDUCTOR', 'CLIENTE') NOT NULL,
+    CONSTRAINT uq_usuario_email UNIQUE (email) -- RN.14: email único
+);
+
+CREATE TABLE admin (
+    id_usuario INT PRIMARY KEY,
+    CONSTRAINT fk_admin_usuario FOREIGN KEY (id_usuario)
+        REFERENCES usuario(id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE conductor (
+    id_usuario INT PRIMARY KEY,
+    contrato VARCHAR(100) NOT NULL,
+    id_admin INT NOT NULL, -- Admin (1) contrata Conductor (1..*)
+    CONSTRAINT fk_conductor_usuario FOREIGN KEY (id_usuario)
+        REFERENCES usuario(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_conductor_admin FOREIGN KEY (id_admin)
+        REFERENCES admin(id_usuario) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE cliente (
+    id_usuario INT PRIMARY KEY,
+    CONSTRAINT fk_cliente_usuario FOREIGN KEY (id_usuario)
+        REFERENCES usuario(id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- ==========================================================
+-- 2. ATENCIÓN AL CLIENTE Y BONOBÚS
+-- ==========================================================
+
+CREATE TABLE atencion_cliente (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    fecha_y_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    estado ENUM('en espera', 'procesando', 'finalizada') NOT NULL DEFAULT 'en espera', -- RN.16
+    motivo TEXT NOT NULL,
+    id_cliente INT NOT NULL, -- Cliente (1) tiene (*) Atencion cliente
+    id_admin INT NULL,       -- Admin (1) gestiona (*) Atencion cliente
+    CONSTRAINT fk_atencion_cliente FOREIGN KEY (id_cliente)
+        REFERENCES cliente(id_usuario) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_atencion_admin FOREIGN KEY (id_admin)
+        REFERENCES admin(id_usuario) ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+CREATE TABLE bonobus (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    saldo DECIMAL(5, 2) NOT NULL DEFAULT 0.00,
+    ilimitado BOOLEAN NOT NULL DEFAULT FALSE,
+    vinculado_nfc BOOLEAN NOT NULL DEFAULT FALSE,
+    id_cliente INT NULL, -- Cliente (1) tiene Bonobus
+    CONSTRAINT fk_bonobus_cliente FOREIGN KEY (id_cliente)
+        REFERENCES cliente(id_usuario) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT chk_bonobus_saldo CHECK (saldo >= 0.00 AND saldo <= 50.00) -- RN.03 y RN.12
+);
+
+-- ==========================================================
+-- 3. FLOTA, LÍNEAS, PARADAS E INCIDENCIAS
+-- ==========================================================
+
+CREATE TABLE parada (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    calle VARCHAR(150) NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    codigo VARCHAR(50) NOT NULL,
+    CONSTRAINT uq_parada_codigo UNIQUE (codigo) -- RN.14: código único
+);
+
+CREATE TABLE linea_bus (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    numero INT NOT NULL,
+    ida_y_vuelta BOOLEAN NOT NULL DEFAULT TRUE,
+    parada_inicio INT NOT NULL,
+    parada_fin INT NOT NULL,
+    CONSTRAINT uq_linea_numero UNIQUE (numero), -- RN.14: número único
+    CONSTRAINT fk_linea_parada_inicio FOREIGN KEY (parada_inicio)
+        REFERENCES parada(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_linea_parada_fin FOREIGN KEY (parada_fin)
+        REFERENCES parada(id) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE bus (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    matricula VARCHAR(15) NOT NULL,
+    fecha_matriculacion DATE NOT NULL,
+    fecha_proxima_itv DATE NOT NULL,
+    capacidad_restante INT NOT NULL,
+    capacidad_maxima INT NOT NULL,
+    id_conductor INT NULL, -- Conductor (1) conduce Bus (1)
+    id_linea INT NULL,     -- Linea bus (1) tiene (*) Bus
+    CONSTRAINT uq_bus_matricula UNIQUE (matricula), -- RN.14: matrícula única
+    CONSTRAINT uq_bus_conductor UNIQUE (id_conductor),
+    CONSTRAINT fk_bus_conductor FOREIGN KEY (id_conductor)
+        REFERENCES conductor(id_usuario) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT fk_bus_linea FOREIGN KEY (id_linea)
+        REFERENCES linea_bus(id) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT chk_bus_capacidad CHECK (capacidad_restante >= 0 AND capacidad_restante <= capacidad_maxima), -- RN.04
+    CONSTRAINT chk_bus_itv CHECK (fecha_proxima_itv > fecha_matriculacion) -- RN.17
+);
+
+-- Clase de asociación entre Linea bus y Parada
+CREATE TABLE parada_linea (
+    id_linea INT NOT NULL,
+    id_parada INT NOT NULL,
+    numero INT NOT NULL, -- Orden de la parada dentro de la línea
+    PRIMARY KEY (id_linea, id_parada),
+    CONSTRAINT uq_parada_linea_orden UNIQUE (id_linea, numero), -- RN.14: no hay dos paradas con el mismo número en una línea
+    CONSTRAINT fk_paradalinea_linea FOREIGN KEY (id_linea)
+        REFERENCES linea_bus(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_paradalinea_parada FOREIGN KEY (id_parada)
+        REFERENCES parada(id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- Clase de asociación entre Bus y Parada
+CREATE TABLE parada_bus (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_bus INT NOT NULL,
+    id_parada INT NOT NULL,
+    hora_llegada TIME NOT NULL,
+    hora_salida TIME NOT NULL,
+    CONSTRAINT fk_paradabus_bus FOREIGN KEY (id_bus)
+        REFERENCES bus(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_paradabus_parada FOREIGN KEY (id_parada)
+        REFERENCES parada(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT chk_paradabus_horas CHECK (hora_salida >= hora_llegada) -- RN.17
+) ;
+
+CREATE TABLE incidencia (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    fecha_y_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    motivo TEXT NOT NULL,
+    estado ENUM('enviada', 'en proceso', 'solucionada') NOT NULL DEFAULT 'enviada', -- RN.15
+    id_conductor INT NOT NULL, -- Conductor (1) notifica (*) Incidencia
+    id_bus INT NOT NULL,       -- Bus (1) tiene (*) Incidencia
+    id_admin INT NULL,         -- Admin (1) gestiona (*) Incidencia
+    CONSTRAINT fk_incidencia_conductor FOREIGN KEY (id_conductor)
+        REFERENCES conductor(id_usuario) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_incidencia_bus FOREIGN KEY (id_bus)
+        REFERENCES bus(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_incidencia_admin FOREIGN KEY (id_admin)
+        REFERENCES admin(id_usuario) ON DELETE SET NULL ON UPDATE CASCADE
+) ;
+
+-- ==========================================================
+-- 4. VIAJES Y PAGOS
+-- ==========================================================
+
+CREATE TABLE viaje (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    fecha_y_hora_inicio DATETIME NOT NULL,
+    fecha_y_hora_fin DATETIME NULL,
+    parada_inicio INT NOT NULL,
+    parada_fin INT NULL,
+    id_cliente INT NOT NULL, -- Cliente realiza Viaje
+    id_bus INT NOT NULL,     -- Bus realiza Viaje
+    id_bonobus INT NULL,     -- Bonobus (0..1) tiene (*) Viaje
+    CONSTRAINT fk_viaje_parada_inicio FOREIGN KEY (parada_inicio)
+        REFERENCES parada(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_viaje_parada_fin FOREIGN KEY (parada_fin)
+        REFERENCES parada(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_viaje_cliente FOREIGN KEY (id_cliente)
+        REFERENCES cliente(id_usuario) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_viaje_bus FOREIGN KEY (id_bus)
+        REFERENCES bus(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_viaje_bonobus FOREIGN KEY (id_bonobus)
+        REFERENCES bonobus(id) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT chk_viaje_fechas CHECK (fecha_y_hora_fin IS NULL OR fecha_y_hora_fin >= fecha_y_hora_inicio) -- RN.17
+    -- Nota RN.07 y RN.10: validar transbordo (< 60 min y línea distinta al viaje anterior) en Trigger
+);
+
+CREATE TABLE pago (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_viaje INT NOT NULL, -- Viaje (1) hace (1) Pago
+    metodo ENUM('BONOBUS', 'EFECTIVO', 'TARJETA') NOT NULL, -- <<enumeration>> MetodoPago
+    trasbordo BOOLEAN NOT NULL DEFAULT FALSE,
+    cantidad DECIMAL(5, 2) NOT NULL DEFAULT 0.50,
+    CONSTRAINT uq_pago_viaje UNIQUE (id_viaje),
+    CONSTRAINT fk_pago_viaje FOREIGN KEY (id_viaje)
+        REFERENCES viaje(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT chk_pago_tarifa CHECK (
+        (trasbordo = TRUE AND cantidad = 0.25) OR
+        (trasbordo = FALSE AND cantidad = 0.50)
+    ) -- RN.06 (tarifa base 0,50 €) y RN.09 (en trasbordo, cantidad = 0,25 €)
+    -- Nota RN.13: Si metodo = 'BONOBUS', el viaje asociado debe tener id_bonobus NOT NULL (validar en Trigger)
+)
