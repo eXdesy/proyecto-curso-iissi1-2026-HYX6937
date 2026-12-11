@@ -534,204 +534,173 @@ El sistema debe garantizar que las operaciones de validación y descuento de sal
 
 
 
-### 6. Escenarios de Prueba 
+## 6. Escenarios de prueba
+
+Cada escenario describe una situación concreta, con datos de ejemplo, que debe poder representarse con el modelo conceptual (apartado 7.1) y cumplir los requisitos y reglas de negocio indicados. Los diagramas de objetos de cada escenario se encuentran en el apartado 7.2.
 
 ### EP-01. Registro de un cliente y asignación de bonobús
 
-**Historia relacionada:** HU-01.
+**Requisitos relacionados:** R.I.01, R.I.04, R.I.14, RN.14.
 
 **Descripción textual:**
 
-Un nuevo usuario accede a SmartBus y realiza su registro introduciendo su nombre, apellidos, correo electrónico y contraseña. El sistema crea un objeto de tipo Cliente, almacena sus datos personales y registra su fecha de alta. A continuación, se le asigna un bonobús virtual que queda asociado a su cuenta.
+Un nuevo usuario, Lucía Ramos Díaz, accede a SmartBus y se registra introduciendo su nombre, apellidos, correo electrónico y contraseña. El sistema crea un objeto de tipo Cliente, almacena sus datos personales y registra su fecha de registro. A continuación, se le asigna un bonobús virtual, con saldo 0,00 €, no ilimitado y vinculado a NFC, que queda asociado a su cuenta.
+
+Se comprueba también que, si otra persona intenta registrarse con el mismo correo electrónico, el sistema rechaza el registro (RN.14).
 
 **Resultado esperado:**
 
-El cliente queda registrado correctamente y existe una asociación entre el objeto Cliente y su correspondiente Bonobús. El sistema permite identificar qué bonobús pertenece al usuario.
+El cliente queda registrado correctamente y existe una asociación entre el objeto Cliente y su objeto Bonobus, de modo que el sistema puede identificar qué bonobús pertenece al cliente. El segundo registro con el mismo correo no crea ningún usuario.
 
-**Objetos implicados:** Usuario, Cliente, Bonobús.
+**Objetos implicados:** Cliente (subclase de Usuario), Bonobus.
 
 ### EP-02. Consulta de las paradas de una línea
 
-**Historia relacionada:** HU-02.
+**Requisitos relacionados:** R.F.05, R.I.07, R.I.08, R.I.09, RN.14.
 
 **Descripción textual:**
 
-Un pasajero accede a la aplicación y selecciona una línea de autobús que tiene tres paradas registradas: Parada A, Parada B y Parada C. Estas paradas están asociadas a la línea mediante sus correspondientes registros de ParadaLinea, indicando el orden que ocupan dentro del recorrido.
+Un pasajero accede a la aplicación y selecciona la línea 1, que tiene tres paradas registradas: Parada A, Parada B y Parada C. Cada parada está asociada a la línea mediante un objeto Paradalinea que indica el número de orden que ocupa en el recorrido: 1, 2 y 3 respectivamente.
 
-Cuando el pasajero consulta la línea, el sistema recupera las paradas y las muestra siguiendo el orden establecido.
+Cuando el pasajero consulta la línea, el sistema recupera las paradas y las muestra ordenadas por su número de orden. Se comprueba también que no puede haber dos paradas con el mismo número de orden en la misma línea (RN.14).
 
 **Resultado esperado:**
 
-La aplicación muestra las tres paradas correctamente ordenadas, permitiendo identificar el recorrido completo de la línea.
+La aplicación muestra las paradas en el orden A (1), B (2) y C (3), permitiendo identificar el recorrido completo de la línea.
 
-**Objetos implicados:** LíneaBus, Parada, ParadaLinea.
+**Objetos implicados:** Linea bus, Parada, Paradalinea.
 
-### EP-03. Consulta de la ubicación y tiempo estimado de llegada
+### EP-03. Consulta de la ubicación y del tiempo estimado de llegada
 
-**Historia relacionada:** HU-03.
+**Requisitos relacionados:** R.F.01, R.F.11, R.F.19, R.F.21, R.I.10, RN.02.
 
 **Descripción textual:**
 
-Un pasajero se encuentra esperando en la Parada D de una línea cuyo recorrido está formado por las paradas A, B, C y D.
+Un pasajero espera en la Parada D de la línea 1, cuyo recorrido está formado por las paradas A, B, C y D (con números de orden 1, 2, 3 y 4).
 
-Un autobús ha completado su paso por la Parada B, por lo que el sistema registra esta última parada como su ubicación conocida.
-
-Si el tiempo estimado para recorrer cada tramo pendiente es de tres minutos, el sistema calcula que el autobús tardará aproximadamente seis minutos en llegar a la Parada D.
+Un autobús de esa línea ha completado su paso por la Parada B, por lo que el sistema tiene registrado un objeto ParadaBus que enlaza al autobús con la Parada B como su última parada registrada. Al pasajero le quedan por esperar los tramos B–C y C–D, es decir, 4 − 2 = 2 paradas. El tiempo medio histórico de cada tramo es de 3 minutos.
 
 **Resultado esperado:**
 
-La aplicación muestra la Parada B como última parada registrada del autobús y presenta una estimación de llegada de seis minutos a la Parada D.
+La aplicación muestra la Parada B como última parada registrada del autobús, indica que le faltan 2 paradas para llegar a la Parada D y presenta una estimación de llegada de 2 × 3 = 6 minutos. El autobús no está completo (capacidad restante distinta de 0), por lo que su tiempo de llegada se muestra (RN.02).
 
-**Objetos implicados:** Bus, LíneaBus, Parada, ParadaBus, ParadaLinea.
+**Objetos implicados:** Bus, Linea bus, Parada, Paradalinea, ParadaBus.
 
 ### EP-04. Actualización de la ocupación del autobús
 
-**Historia relacionada:** HU-04.
+**Requisitos relacionados:** R.F.02, R.F.04, R.I.06, R.I.10, R.I.12, RN.04.
 
 **Descripción textual:**
 
-Un autobús tiene una capacidad máxima de 40 pasajeros y actualmente transporta a 20 personas.
+Un autobús tiene una capacidad máxima de 40 pasajeros y lleva 20 personas a bordo (capacidad restante 20).
 
-Al llegar a una parada, seis pasajeros suben al vehículo y cuatro se bajan. Tras el cierre de puertas, el sistema registra las nuevas entradas y salidas y actualiza el número de viajeros a bordo.
-
-La ocupación resultante es de 22 pasajeros, por lo que quedan 18 plazas disponibles.
+Al llegar a la Parada B, el sistema registra su paso (ParadaBus). En esa parada comienzan 6 viajes (seis pasajeros suben) y terminan 4 viajes (cuatro pasajeros bajan). Cada viaje que comienza resta 1 a la capacidad restante del autobús y cada viaje que termina suma 1.
 
 **Resultado esperado:**
 
-El sistema actualiza la ocupación del autobús a 22 pasajeros y su capacidad restante a 18 plazas. Esta información queda disponible para los usuarios de las siguientes paradas.
+La capacidad restante del autobús pasa a ser 20 − 6 + 4 = 18, es decir, hay 22 pasajeros a bordo y 18 plazas libres (R.F.02). La consulta de registro del autobús para ese día devuelve 6 subidas y 4 bajadas en la Parada B (R.F.04). En ningún momento la capacidad restante es negativa ni mayor que la capacidad máxima (RN.04).
 
-**Objetos implicados:** Bus, Cliente, Viaje, ParadaBus.
+**Objetos implicados:** Bus, Viaje, ParadaBus, Paradalinea, Parada, Linea bus.
 
 ### EP-05. Autobús que alcanza su capacidad máxima
 
-**Historia relacionada:** HU-05.
+**Requisitos relacionados:** R.F.03, R.F.19, R.I.06, RN.02, RN.04.
 
 **Descripción textual:**
 
-Un autobús con capacidad máxima para 40 pasajeros transporta actualmente a 39 personas.
+Un autobús con capacidad máxima de 40 pasajeros lleva 39 personas a bordo (capacidad restante 1).
 
-En la siguiente parada, un nuevo pasajero valida correctamente su viaje y accede al vehículo. El sistema incrementa el número de pasajeros a 40, alcanzando así su capacidad máxima.
-
-Como consecuencia, el autobús pasa al estado "Completo", impidiendo que se emitan nuevos billetes virtuales para ese vehículo mientras permanezca lleno.
+En la siguiente parada, una cliente valida correctamente su viaje con el bonobús virtual y sube al autobús. Se registra el viaje, el pago de 0,50 € y se descuenta del saldo del bonobús. La capacidad restante del autobús baja de 1 a 0.
 
 **Resultado esperado:**
 
-El autobús aparece identificado como completo y su capacidad restante es de cero plazas. La aplicación oculta el tiempo de llegada de ese vehículo para los usuarios de las siguientes paradas, según la regla de negocio definida.
+El autobús queda con capacidad restante 0 y se identifica como completo (RN.02), por lo que su tiempo de llegada deja de mostrarse a los usuarios de las siguientes paradas y no aparece en las llegadas previstas (R.F.19). Con capacidad restante 0 el sistema no admite una nueva subida (RN.04).
 
-**Objetos implicados:** Bus, Cliente, Viaje, Pagos.
+**Objetos implicados:** Bus, Cliente, Bonobus, Viaje, Pago.
 
 ### EP-06. Validación de un viaje con bonobús virtual
 
-**Historia relacionada:** HU-06.
+**Requisitos relacionados:** R.F.08, R.I.12, R.I.13, R.I.14, RN.01, RN.08, RN.12, RN.13.
 
 **Descripción textual:**
 
-Un cliente tiene un bonobús virtual con un saldo disponible de 1,50 € y desea subir a un autobús.
+Una cliente tiene un bonobús virtual con un saldo de 1,50 € y quiere subir a un autobús. Al acercar su teléfono al lector NFC, el sistema comprueba que el saldo es suficiente para pagar la tarifa base de 0,50 € (RN.01, RN.08). La validación se acepta, se registra el viaje asociado al bonobús, se genera un pago con método BONOBUS (RN.13) y se descuenta el importe, dejando un saldo de 1,00 €.
 
-Al acercar su teléfono móvil al lector NFC, el sistema comprueba que el bonobús dispone de saldo suficiente para pagar la tarifa ordinaria de 0,50 €.
-
-La validación se autoriza, se registra el viaje y se descuenta el importe correspondiente, dejando un saldo de 1,00 €.
-
-También se comprueba el caso de un cliente cuyo bonobús dispone únicamente de 0,30 €. En esta situación, el sistema debe rechazar la validación porque el saldo es insuficiente.
+Se comprueba también el caso de otro cliente cuyo bonobús tiene solo 0,30 €. Como el saldo es inferior a la tarifa, la validación se rechaza (RN.01, RN.12).
 
 **Resultado esperado:**
 
-Cuando existe saldo suficiente, se registra el viaje, se genera el pago correspondiente y se actualiza el saldo del bonobús. Cuando el saldo es insuficiente, se rechaza la operación sin descontar dinero ni registrar un viaje válido.
+Con saldo suficiente, se registra el viaje, se genera el pago de 0,50 € con método BONOBUS y el saldo del bonobús queda en 1,00 €. Con saldo insuficiente, se rechaza la operación: el saldo sigue en 0,30 € y no se registra ningún viaje ni pago.
 
-**Objetos implicados:** Cliente, Bonobús, Viaje, Pagos, Bus.
+**Objetos implicados:** Cliente, Bonobus, Viaje, Pago, Bus.
 
 ### EP-07. Recarga del saldo del bonobús virtual
 
-**Historia relacionada:** HU-07.
+**Requisitos relacionados:** R.F.12, R.I.14, RN.03, RN.11, RN.12.
 
 **Descripción textual:**
 
-Un cliente dispone de un bonobús virtual con un saldo de 44 € y solicita una recarga de 5 € desde la aplicación.
+Se prueban tres recargas desde la aplicación:
 
-El sistema comprueba que el importe cumple el mínimo de recarga establecido y que el saldo resultante no supera el máximo permitido de 50 €.
-
-La operación se autoriza y el saldo del bonobús pasa a ser de 49 €.
-
-Posteriormente, se prueba una recarga de 5 € sobre un bonobús que ya dispone de 48 €. En este caso, la operación debe rechazarse porque el saldo resultante superaría el máximo permitido.
-
-También se comprueba que una recarga inferior a 5 € sea rechazada.
+- Una cliente con un bonobús virtual de 44 € solicita una recarga de 5 €. El importe alcanza el mínimo de 5 € (RN.11) y el saldo resultante, 49 €, no supera el máximo de 50 € (RN.03).
+- Un cliente con un bonobús de 48 € solicita una recarga de 5 €. El saldo resultante sería 53 €, que supera el máximo permitido (RN.03).
+- Una cliente con un bonobús de 10 € solicita una recarga de 4,99 €, inferior al mínimo de 5 € (RN.11).
 
 **Resultado esperado:**
 
-El sistema permite las recargas que cumplen las restricciones y rechaza aquellas que no respetan el importe mínimo o el saldo máximo establecido.
+La primera recarga se acepta y el saldo pasa a 49 €. Las otras dos se rechazan y los saldos se mantienen en 48 € y 10 € respectivamente. En ningún caso el saldo queda por debajo de 0 € ni por encima de 50 € (RN.12, RN.03).
 
-**Objetos implicados:** Cliente, Bonobús.
+**Objetos implicados:** Cliente, Bonobus.
 
-### EP-08. Aplicación del descuento por transbordo
+### EP-08. Aplicación del descuento por trasbordo
 
-**Historia relacionada:** HU-08.
+**Requisitos relacionados:** R.F.09, R.F.22, R.I.12, R.I.13, RN.06, RN.07, RN.08, RN.10.
 
 **Descripción textual:**
 
-Un cliente realiza un viaje en la Línea 1 utilizando su bonobús virtual. El sistema registra la fecha y hora de validación y el pago correspondiente.
+Una cliente con un bonobús virtual de 1,50 € sube a las 10:00 a un autobús de la línea 1. El sistema registra el viaje y un pago de 0,50 € que no es trasbordo (RN.08).
 
-Cuarenta minutos después, el mismo cliente sube a un autobús de la Línea 2 y vuelve a utilizar su bonobús.
+A las 10:40 la misma cliente sube a un autobús de la línea 2 y vuelve a usar su bonobús. Como la línea es distinta (RN.10) y han pasado menos de 60 minutos entre los inicios de ambos viajes (RN.07), el sistema registra el segundo viaje como trasbordo y su pago es de 0,00 € (RN.06).
 
-Al identificar que se trata de una línea diferente y que no ha transcurrido una hora desde la primera validación, el sistema reconoce el segundo viaje como transbordo y aplica el descuento correspondiente.
-
-Se comprueba también que el descuento no se aplique cuando el segundo viaje se realiza en la misma línea o cuando han transcurrido 60 minutos o más.
+Se comprueba también que no se aplica el descuento cuando el segundo viaje es en la misma línea, cuando empieza 60 minutos o más después del primero, o cuando ya se ha concedido un trasbordo por cada viaje pagado (RN.06).
 
 **Resultado esperado:**
 
-El segundo pago queda identificado como transbordo y se aplica el descuento cuando se cumplen las condiciones. En caso contrario, se utiliza la tarifa ordinaria.
+El segundo pago queda marcado como trasbordo con cantidad 0,00 € y el saldo del bonobús queda en 1,00 €. En los demás casos se aplica la tarifa base de 0,50 €.
 
-**Objetos implicados:** Cliente, Bonobús, Viaje, Pagos, LíneaBus.
+**Objetos implicados:** Cliente, Bonobus, Viaje, Pago, Bus, Linea bus.
 
 ### EP-09. Solicitud de parada de bajada
 
-**Historia relacionada:** HU-09.
+**Requisitos relacionados:** R.F.16, R.I.12, RN.09.
 
 **Descripción textual:**
 
-Un pasajero se encuentra viajando en un autobús de la Línea 5 y tiene una validación activa asociada a dicho vehículo.
+Una cliente viaja en un autobús de la línea 5 con un viaje en curso (sin fecha y hora de fin) asociado a ese autobús. El autobús acaba de superar la Parada B (número de orden 2) y la siguiente de su recorrido es la Parada C (número de orden 3).
 
-El autobús acaba de superar la Parada B y la siguiente parada de su recorrido es la Parada C.
-
-El pasajero accede a la aplicación y solicita bajarse en la Parada C.
-
-El sistema comprueba que el cliente tiene un viaje activo en ese autobús y que la parada solicitada es posterior a la última parada registrada.
-
-Una vez verificados estos datos, la solicitud se comunica al conductor.
+La cliente solicita bajarse en la Parada C desde la aplicación. El sistema comprueba que tiene un viaje en curso en ese autobús y que la parada solicitada es posterior a la última parada superada por el vehículo (RN.09). La solicitud se acepta y se comunica al conductor, que la ve entre las paradas de destino de los viajes en curso de su autobús (R.F.16).
 
 **Resultado esperado:**
 
-El sistema acepta la solicitud e informa al conductor de que debe detenerse en la Parada C.
+El sistema acepta la solicitud y la Parada C figura como destino del viaje en curso, con 1 pasajero que baja en ella. Se rechaza la solicitud de una parada anterior a la última superada (por ejemplo, la Parada A) y la de un cliente sin viaje en curso en ese autobús.
 
-Si el cliente no tiene una validación activa en ese autobús, la aplicación rechaza la solicitud.
-
-**Objetos implicados:** Cliente, Viaje, Bus, LíneaBus, Parada.
+**Objetos implicados:** Cliente, Bonobus, Viaje, Bus, Conductor, Linea bus, ParadaBus, Paradalinea, Parada.
 
 ### EP-10. Notificación de avería de un autobús
 
-**Historia relacionada:** HU-10.
+**Requisitos relacionados:** R.F.10, R.F.17, R.F.18, R.I.05, RN.15.
 
 **Descripción textual:**
 
-Un conductor está realizando un servicio en un autobús asignado a una línea determinada.
+Un conductor está realizando un servicio con un autobús de la línea 1 y acaba de pasar por la Parada C. Durante el recorrido el vehículo sufre una avería. El conductor accede al sistema y notifica la incidencia indicando el motivo, y el sistema registra su fecha y hora.
 
-Durante el recorrido, el vehículo sufre una avería que le impide continuar. El conductor accede al sistema y selecciona la opción de notificar una avería crítica.
-
-El sistema registra una incidencia vinculada al conductor, almacenando la fecha, la hora y el motivo de la avería.
-
-A continuación, el autobús queda marcado como inactivo en su última parada registrada.
-
-Las previsiones de llegada de ese vehículo desaparecen de las paradas posteriores y el contador de ocupación del sistema se actualiza a cero, según lo establecido en los requisitos.
+La incidencia queda asociada al conductor que la notifica, al autobús afectado y a un administrador que la gestiona. Su estado inicial es "enviada" (RN.15). Posteriormente, el administrador consulta las incidencias no solucionadas de la línea (R.F.10) y actualiza el estado de la incidencia a "en proceso" y después a "solucionada".
 
 **Resultado esperado:**
 
-La incidencia queda registrada con estado inicial "Enviada" y asociada al conductor. El autobús cambia su estado a "Inactivo" y deja de aparecer como un vehículo disponible para continuar el recorrido.
+La incidencia queda registrada con estado "enviada" y asociada al conductor y al autobús. El conductor la ve entre las incidencias que ha notificado (R.F.17) y aparece en el historial de incidencias del autobús (R.F.18). El administrador puede cambiar su estado únicamente entre "enviada", "en proceso" y "solucionada" (RN.15).
 
-El administrador puede consultar posteriormente la incidencia y actualizar su estado a "En proceso" o "Solucionada".
-
-**Objetos implicados:** Conductor, Bus, Incidencia, LíneaBus, ParadaBus.
-**Como** conductor, **quiero** comunicar una avería del autobús mediante el sistema, **para** que la empresa pueda gestionarla y los pasajeros reciban información actualizada sobre la interrupción del servicio.
-
-**Requisitos relacionados:** R.F.18, R.I.05.
+**Objetos implicados:** Conductor, Admin, Bus, Incidencia, Linea bus, ParadaBus.
 ## 7. Modelo conceptual
 
 ### 7.1. Diagramas de clases UML
