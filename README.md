@@ -832,14 +832,40 @@ La incidencia queda registrada con estado "enviada" y asociada al conductor y al
 
 -- fin entregable 2 --
 
-## 89. Modelo relacional en 3FN
+## 9. Modelo relacional en 3FN
 
-- Relaciones obtenidas al aplicar la transformación del modelo conceptual.
+El esquema se obtiene del [diagrama de clases de SmartBus](https://github.com/user-attachments/assets/0f68855d-4cf7-4286-a593-1a42f4e56273) y de los requisitos de información R.I.01 a R.I.15.
 
-### 9.1.  Justificación de la estrategia de transformación de jerarquías
+**Notación.** Las columnas en **negrita** forman la clave primaria de cada relación. La flecha indica una clave externa hacia la clave primaria de la tabla de destino. UQ indica unicidad y ? permite valores nulos. El resto de los campos son obligatorios.
 
-- si se identificaron jerarquías en el MC.
+| Relación | Atributos | Claves externas | Otras claves únicas |
+|---|---|---|---|
+| Usuario | **idUsuario**, nombre, apellido, email, hashContrasena, fechaRegistro | — | email |
+| Admin | **idUsuario** | idUsuario → Usuario | — |
+| Conductor | **idUsuario**, contrato | idUsuario → Usuario | — |
+| Cliente | **idUsuario** | idUsuario → Usuario | — |
+| Contrata | **idAdmin**, **idConductor** | idAdmin → Admin, idConductor → Conductor | — |
+| AtencionCliente | **idPeticion**, fechaHora, estado, motivo, idCliente, idAdmin | idCliente → Cliente, idAdmin → Admin | — |
+| Incidencia | **idIncidencia**, fechaHora, motivo, estado, idConductor, idAdmin, matricula | idConductor → Conductor, idAdmin → Admin, matricula → Bus | — |
+| Parada | **codigo**, calle, nombre | — | — |
+| LineaBus | **numero**, idaYVuelta, paradaInicio, paradaFin | paradaInicio → Parada, paradaFin → Parada | — |
+| ParadaLinea | **numLinea**, **orden**, codigoParada | numLinea → LineaBus, codigoParada → Parada | (numLinea, codigoParada) |
+| Bus | **matricula**, fechaMatriculacion, fechaProximaITV, capacidadRestante, capacidadMaxima, idConductor, numLinea | idConductor → Conductor, numLinea → LineaBus | idConductor |
+| ParadaBus | **matricula**, **numLinea**, **orden**, **horaLlegada**, horaSalida? | matricula → Bus, (numLinea, orden) → ParadaLinea | — |
+| SubeOBaja | **idCliente**, **codigoParada** | idCliente → Cliente, codigoParada → Parada | — |
+| Bonobus | **idBonobus**, saldo, ilimitado, vinculadoNFC, idCliente | idCliente → Cliente | — |
+| Viaje | **idViaje**, fechaHoraInicio, fechaHoraFin?, paradaInicio, paradaFin?, matricula, idBonobus? | paradaInicio → Parada, paradaFin → Parada, matricula → Bus, idBonobus → Bonobus | — |
+| Pago | **idViaje**, metodo, trasbordo | idViaje → Viaje | — |
 
+### 9.1. Justificación de la estrategia de transformación de jerarquías
+
+La especialización de Usuario en Admin, Conductor y Cliente es **completa y disjunta**. Cada usuario pertenece a exactamente uno de los tres subtipos. Se utiliza una tabla para la superclase y una por cada subtipo. El identificador de cada subtipo es a la vez clave primaria y clave externa a Usuario.
+
+Así, el correo es único para todos los perfiles, solo los conductores tienen contrato y las referencias distinguen los roles. Por ejemplo, Incidencia.idConductor debe identificar a un conductor. Las claves externas por sí solas no garantizan la especialización completa y disjunta. El alta y los cambios de perfil deben comprobar que al finalizar la transacción exista exactamente una fila entre las tres tablas de subtipos para ese usuario.
+
+### 9.2. Normalización en 3FN
+
+Cada atributo contiene un solo valor y los datos que no forman parte de una clave dependen de la clave completa y no de otros atributos no clave. Por ejemplo, en Pago calculamos la cantidad a partir de trasbordo para evitar guardar un dato redundante. Según las reglas RN.06 y RN.08, un trasbordo cuesta 0,00 € y un viaje normal cuesta 0,50 €.
 
 ### 10. Matriz de trazabilidad MC/SQL (opcional):
 
