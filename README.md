@@ -543,7 +543,8 @@ El sistema debe garantizar que las operaciones de validación y descuento de sal
 
 ### 5.1. Diagramas de clases UML
 
-<img width="1942" height="1216" alt="diagramaiissi-v6 drawio" src="https://github.com/user-attachments/assets/657de66d-6124-4716-8405-8437ff8b08b0" />
+<img width="1946" height="1197" alt="diagramaiissi1-v7 drawio" src="https://github.com/user-attachments/assets/37194e79-f748-4158-91cc-f9c539d7841a" />
+
 
 
 
