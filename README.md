@@ -29,7 +29,7 @@ Para solucionar todos estos problemas, en este proyecto proponemos el desarrollo
 
 - Título de transporte: Soporte físico o digital (billete sencillo, tarjeta mensual, abono) que da derecho a viajar.
 
-- Transbordo: Cambio a otra línea de autobús dentro de un margen de tiempo determinado, aplicando un descuento o coste cero.
+- Trasbordo: Cambio a otra línea de autobús dentro de un margen de tiempo determinado, aplicando un descuento o coste cero.
 
 - Validación: Acción de registrar el viaje en la máquina al subir, comprobando los permisos y descontando el saldo.
 
@@ -79,17 +79,17 @@ Como administrador del sistema, quiero gestionar las líneas de autobuses operat
 
 ### 3.2. Usuarios del sistema
 
-- Pasajero: consulta las líneas, las paradas, la ubicación y los tiempos estimados de llegada de los autobuses. También consulta su ocupación, gestiona su bonobús virtual y valida sus viajes mediante NFC.
+- Cliente: consulta las líneas, las paradas, la ubicación y los tiempos estimados de llegada de los autobuses. También consulta su ocupación, gestiona su bonobús virtual y valida sus viajes mediante NFC.
 
-- Administrador del sistema: gestiona los usuarios (da de alta a los conductores y les asigna contrato), las incidencias notificadas por los conductores y las peticiones de atención al cliente. Además, supervisa el estado del servicio y de la flota (ubicación y ocupación de los autobuses, ITV, líneas, paradas y recaudación) para facilitar su seguimiento y gestión, y configura los parámetros generales del sistema.
+- Administrador del sistema: gestiona los usuarios (da de alta a los conductores y les asigna contrato), las incidencias notificadas por los conductores y las peticiones de atención al cliente. Además, supervisa el estado del servicio y de la flota (ubicación y ocupación de los autobuses, ITV, líneas, paradas y recaudación) para facilitar su seguimiento y gestión.
 
-- Conductor del bus: lleva el bus y notifica de retrasos o incidencias.
+- Conductor del bus: lleva el bus y notifica de incidencias.
 
 ## 4. Catálogo de requisitos
 
-### 4.1. Requisitos funcionales
+### 4.1 Requisitos funcionales
 
-Todos los requisitos funcionales son consultas que los usuarios pueden realizar sobre el sistema. Las consultas R.F.19 a R.F.28 son consultas complejas: combinan información de varias entidades y requieren agregaciones con agrupación, subconsultas, uniones, comparaciones entre filas de una misma entidad o condiciones de ausencia y de totalidad.
+Todos los requisitos funcionales (R.F) son consultas que los usuarios pueden realizar sobre el sistema. Las consultas R.F.19 a R.F.28 son consultas complejas: combinan información de varias entidades y requieren agregaciones con agrupación, subconsultas, uniones, comparaciones entre filas de una misma entidad o condiciones de ausencia y de totalidad.
 
 #### R.F.01. Ubicación
 - Como usuario quiero consultar la última parada registrada de un autobús, para calcular mejor el tiempo de espera en la parada.
@@ -103,7 +103,7 @@ Todos los requisitos funcionales son consultas que los usuarios pueden realizar 
 
 **Pruebas de aceptación**
 - Comprobar que, con capacidad máxima 40 y capacidad restante 18, la consulta devuelve 22 pasajeros a bordo y 18 plazas libres.
-- Verificar que la capacidad restante disminuye en 1 cuando un cliente sube al autobús y aumenta en 1 cuando baja..
+- Verificar que la capacidad restante disminuye en 1 cuando un cliente sube al autobús y aumenta en 1 cuando baja.
 
 #### R.F.03. Capacidad máxima
 - Como usuario quiero consultar la capacidad máxima de un autobús y si está completo, para no esperar un autobús en el que no podré subir.
@@ -112,7 +112,7 @@ Todos los requisitos funcionales son consultas que los usuarios pueden realizar 
 - Comprobar que la consulta devuelve la capacidad máxima registrada en la ficha del autobús.
 - Verificar que un autobús con capacidad restante igual a 0 se identifica como completo (RN.02).
 
-#### R.F.04. Registro Autobús
+#### R.F.04. Subidas y bajadas por parada
 - Como administrador quiero consultar, para un autobús y un día, cuántos pasajeros han subido y cuántos han bajado en cada parada, para auditar su aforo.
 
 **Pruebas de aceptación**
@@ -125,7 +125,7 @@ Todos los requisitos funcionales son consultas que los usuarios pueden realizar 
   
 **Pruebas de aceptación**
 - Comprobar que, para una línea con las paradas A, B y C, la consulta las devuelve en ese orden.
-- Verificar que cada parada se devuelve con su número de orden en la línea, estrictamente creciente (RN.14).
+- Verificar que cada parada se devuelve con su número de orden en la línea, estrictamente creciente.
   
 #### R.F.06. Paradas
 - Como usuario quiero consultar el nombre, la calle y el código de una parada y las líneas que pasan por ella, para saber qué autobuses puedo coger allí.
@@ -141,7 +141,7 @@ Todos los requisitos funcionales son consultas que los usuarios pueden realizar 
 - Comprobar que, al filtrar por el método EFECTIVO, solo se devuelven pagos realizados en efectivo.
 - Verificar que cada pago se devuelve con la fecha de su viaje, su cantidad y si es transbordo.
   
-#### R.F.08. Pagos con bonos
+#### R.F.08. Pagos con bonobús
 - Como cliente quiero consultar el saldo de mi bonobús, si es ilimitado y si está vinculado a NFC, y los viajes pagados con él, para controlar mi dinero.
 
 **Pruebas de aceptación**
@@ -155,7 +155,7 @@ Todos los requisitos funcionales son consultas que los usuarios pueden realizar 
 - Comprobar que un viaje en la línea 2, realizado 40 minutos después de otro en la línea 1, aparece con importe 0,00 €.
 - Verificar que los viajes pagados con tarifa ordinaria (sin transbordo) no aparecen.
 
-#### R.F.10. Tráfico denso o averías
+#### R.F.10. Incidencias no solucionadas de una línea
 - Como administrador quiero consultar las incidencias no solucionadas de los autobuses de una línea, con su motivo, fecha y hora, estado y conductor, para hacer un seguimiento del servicio.
 
 **Pruebas de aceptación**
@@ -211,7 +211,7 @@ Todos los requisitos funcionales son consultas que los usuarios pueden realizar 
 - Comprobar que solo se devuelven las incidencias notificadas por el conductor que realiza la consulta.
 - Verificar que cada incidencia se devuelve con su estado actual (enviada, en proceso o solucionada).
 
-#### R.F.18. Averías
+#### R.F.18. Historial de incidencias de un autobús
 - Como administrador quiero consultar el historial de incidencias de un autobús, con su conductor y su estado, para gestionar las averías.
 
 **Pruebas de aceptación**
@@ -240,7 +240,7 @@ Todos los requisitos funcionales son consultas que los usuarios pueden realizar 
 - Verificar que los pasos de otros días de la semana no se mezclan y que solo se consideran paradas consecutivas.
 
 #### R.F.22. Revisión de transbordos
-- Como administrador quiero consultar los pares de viajes pagados con un mismo bonobús, en líneas distintas y con menos de 60 minutos de diferencia, indicando si el pago del segundo viaje está marcado como transbordo, para detectar descuentos mal aplicados.
+- Como administrador quiero consultar los pares de viajes pagados con un mismo bonobús, en líneas distintas y con menos de 60 minutos de diferencia, indicando si el pago del segundo viaje está marcado como trasbordo, para detectar descuentos mal aplicados.
 
 
 **Pruebas de aceptación**
@@ -294,149 +294,154 @@ Todos los requisitos funcionales son consultas que los usuarios pueden realizar 
 ##### R.I.01. Usuario
 Como usuario quiero poder registrarme en la base de datos, quiero registrar mi nombre, apellidos, email (único), contraseña y la fecha de registro.
 ##### R.I.02. Administrador
-Como administrador quiero registrarme en la base de datos para contratar usuarios y gestionar incidencias.
+Como administrador quiero registrarme en la base de datos para contratar conductores y gestionar incidencias.
 ##### R.I.03. Conductor
-Como conductor quiero registrarme en la base de datos a la vez que mi contrato para asignarme autobuses y para notificar incidencias.
+Como conductor quiero registrarme en la base de datos a la vez que mi contrato para un autobús y para notificar incidencias.
 ##### R.I.04. Cliente
-Como cliente quiero registrarme en la base de datos, que se me asigne un bonobus para realizar viajes en los autobuses.
+Como cliente quiero registrarme en la base de datos y que se me asigne un bonobús, pudiendo tener más de uno, para realizar viajes en los autobuses. Además, quiero que el sistema registre las paradas en las que subo, que detecta el propio autobús, y en las que bajo, que detecta un sensor, para que queden guardadas las paradas que utilizo.
 ##### R.I.05. Incidencia
-Como conductor quiero registrar notificar incidencias con su fecha y hora, su motivo y su estado, que puede ser enviada, en proceso, solucionada. Además, como administrador quiero poder gestionar estas incidencias.
+Como conductor quiero notificar incidencias con su fecha y hora, su motivo y su estado, que puede ser enviada, en proceso o solucionada. Cada incidencia queda asignada a un administrador desde que se registra, y es quien la gestiona hasta su resolución.
 ##### R.I.06. Bus
-Como administrador quiero registrar los autobuses en la base de datos con su matrícula, su fecha de matriculación, la fecha de la próxima itv, y la capacidad restante, que se inicializará con la capacidad total del autobús, restará en 1 cada vez que un cliente suba en él y subirá en 1 cada vez que un cliente baje de él; para asignarle conductores, lineas de buses y paradas en estas líneas. 
+Como administrador quiero registrar los autobuses en la base de datos con su matrícula, su fecha de matriculación, la fecha de la próxima ITV, y la capacidad restante, que se inicializará con la capacidad total del autobús, restará en 1 cada vez que un cliente suba en él y subirá en 1 cada vez que un cliente baje de él; para un conductor, líneas de buses y paradas en estas líneas. 
 ##### R.I.07. Linea Bus
-Como usuario quiero poder tener las líneas de los autobuses con su número, un booleano para saber si es de idayvuelta o es circular, la parada de inicio y la parada de fin, para asignarle las paradas y los autobuses que la recorran.
+Como usuario quiero poder tener las líneas de los autobuses con su número, un booleano para saber si es de ida y vuelta o circular, la parada de inicio y la parada de fin, para asignarle las paradas y los autobuses que la recorran.
 ##### R.I.08. Paradas
 Como usuario quiero poder ver las paradas disponibles con su nombre, su calle y su código para que los buses puedan ir a ellas.
 ##### R.I.09. Parada Línea
-Como usuario quiero poder ver las paradas pertenecientes a la línea con su número de parada, para saber las paradas pertenecientes a cada línea de bus.
+Como usuario quiero poder ver las paradas pertenecientes a la línea con su número de orden en la línea, para saber las paradas pertenecientes a cada línea de bus.
 ##### R.I.10. Parada Bus
-Como usuario quiero poder saber la parada por la que pasa un bus, la hora de llegada y la hora de salida (ambas fecha y hora) para poder ver donde se encuentra el autobús.
+Como usuario quiero poder saber las paradas por las que pasa un bus, con la hora de llegada y la hora de salida (ambas fecha y hora) de cada paso, para poder ver dónde se encuentra el autobús. Cada vez que un bus pasa por una parada de su línea se registra un paso nuevo, por lo que un mismo bus puede tener varios pasos por la misma parada en distintos momentos. La hora de salida se registra cuando el bus abandona la parada, por lo que un paso recién llegado todavía no la tiene.
 ##### R.I.11. Atención al cliente
-Como cliente quiero poder acceder a la atención al cliente, indicando la fechayhora, el estado que puede ser en espera, procesando o finalizada y el motivo para que el administrador la gestione y la solucione cuanto antes.
+Como cliente quiero poder acceder a la atención al cliente, indicando la fecha y hora, el estado, que puede ser en espera, procesando o finalizada, y el motivo, para que el administrador la gestione y la solucione cuanto antes. Cada petición queda asignada a un administrador desde que se registra.
 ##### R.I.12. Viaje
 Como cliente quiero poder registrar mis viajes, con la fecha y hora de inicio, la fecha y hora de fin, la parada inicio y la parada fin, para poder realizar los pagos correspondientes, y para poder actualizar la capacidad del bus; el cliente se identifica a través del bonobús, los viajes en efectivo o con tarjeta no tienen cliente asociado.
 ##### R.I.13. Pago
-Como cliente quiero poder registrar mis pagos, con la cantidad correspondiente (por defecto 0,50 €), si es o no transbordo y su método de pago, para poder gestionarlos.
+Como cliente quiero poder registrar mis pagos, con la cantidad correspondiente, si es o no transbordo y su método de pago, para poder gestionarlos.
 ##### R.I.14. Bonobus
-Como cliente quiero saber si mi pago se ha realizado con bonobus, así como el saldo restante, si es o no ilimitado y si está vinculado a NFC, para poder gestionar mi dinero.
+Como cliente quiero saber si mi pago se ha realizado con bonobús y, de cada uno de mis bonobuses, el saldo restante, si es o no ilimitado y si está vinculado a NFC, para poder gestionar mi dinero.
 ##### R.I.15. Método de pago
 Como cliente quiero saber con qué método se ha realizado cada pago, que puede ser bonobús, efectivo o tarjeta bancaria, para poder organizar mi dinero.
 
 #### 4.1.2. Reglas de negocio
 
-#### RN.01. Saldo suficiente
-Para que una validación NFC sea exitosa, el saldo del bonobús virtual debe ser igual o superior al coste de la tarifa vigente.
+#### R.N.01. Saldo suficiente
+Para que una validación NFC con un bonobús virtual no ilimitado sea exitosa, su saldo debe ser igual o superior al coste de la tarifa vigente. Un bonobús ilimitado no necesita saldo para validar.
 
 **Pruebas de aceptación**
 - Comprobar que, con un saldo de 0,50 € y una tarifa de 0,50 €, la validación NFC se acepta y el saldo queda en 0,00 €.
+- Comprobar que un bonobús ilimitado con saldo 0,00 € valida el viaje y su saldo no cambia.
 - Verificar que, con un saldo de 0,30 €, la validación se rechaza, el saldo no cambia y no se registra ningún viaje.
 
-#### RN.02. Autobús completo
+
+#### R.N.02. Autobús completo
 Si la capacidad restante de un autobús llega a 0, el autobús se considera completo y se ocultará el tiempo de llegada para los usuarios de la siguiente parada.
 
 **Pruebas de aceptación**
 - Comprobar que un autobús con capacidad máxima 40 y capacidad restante 1 queda con capacidad restante 0 cuando sube un cliente, se identifica como completo y deja de mostrarse su tiempo de llegada.
 - Verificar que un autobús con capacidad restante 5 no se considera completo y su tiempo de llegada se sigue mostrando.
 
-#### RN.03. Límite de saldo
+#### R.N.03. Límite de saldo
 El saldo máximo acumulable en un bonobús virtual recargable no podrá superar los 50 €.
 
 **Pruebas de aceptación**
 - Comprobar que, con un saldo de 45 €, una recarga de 5 € se acepta y el saldo queda en 50 €.
 - Verificar que, con un saldo de 46 €, una recarga de 5 € se rechaza y el saldo sigue en 46 €.
 
-#### RN.04. Aforo lógico
+#### R.N.04. Aforo lógico
 El número actual de pasajeros a bordo de un autobús nunca puede ser un valor negativo y la capacidad restante no puede ser mayor que la capacidad máxima.
 
 **Pruebas de aceptación**
 - Comprobar que, con capacidad restante 40 y capacidad máxima 40 (autobús vacío), no se admite una bajada: la capacidad restante sigue en 40.
 - Verificar que, con capacidad restante 0, no se admite una subida: la capacidad restante nunca queda en negativo.
 
-#### RN.05. Bloqueo antifraude
-Si el sistema registra más de cinco validaciones consecutivas del mismo título de transporte en la misma máquina en menos de 2 minutos, el bonobús virtual se bloqueará temporalmente.
+#### R.N.05. Coherencia de las paradas de línea y de viaje
+Las paradas de inicio y de fin de una línea de autobús deben ser paradas de esa línea, y deben ser la de menor y la de mayor número de orden, respectivamente. Las paradas de inicio y de fin de un viaje (esta última, cuando está registrada) deben pertenecer a la línea del autobús que lo realiza, y la parada de fin debe tener un número de orden posterior al de la parada de inicio.
 
 **Pruebas de aceptación**
-- Comprobar que seis validaciones consecutivas del mismo bonobús en la misma máquina en 90 segundos bloquean temporalmente el bonobús.
-- Verificar que cinco validaciones en 90 segundos, o seis validaciones repartidas en más de 2 minutos, no bloquean el bonobús.
+- Comprobar que la línea 1, con las paradas A (orden 1), B (2) y C (3), se acepta con inicio en A y fin en C.
+- Verificar que se rechaza una línea cuya parada de inicio o de fin no pertenece a ella, o que no son la de menor y la de mayor orden (por ejemplo, inicio B y fin C).
+- Comprobar que un viaje en un autobús de la línea 1 con inicio en A y fin en C se acepta.
+- Verificar que se rechaza un viaje con una parada que no pertenece a la línea del autobús, o con la parada de fin anterior o igual a la de inicio.
 
-#### RN.06. Descuento en el trasbordo
+#### R.N.06. Descuento en el trasbordo
 Al pagar varios billetes con el mismo bonobús, el sistema solo aplicará el descuento de trasbordo a un número de validaciones igual al de viajes abonados en el autobús de origen. El viaje en trasbordo cuesta 0,00 €.
 
 **Pruebas de aceptación**
 - Comprobar que, tras un viaje pagado en la línea 1, un segundo viaje con el mismo bonobús en la línea 2 a los 40 minutos se registra como trasbordo con importe 0,00 €.
 - Verificar que, con un único viaje pagado en la línea 1 y dos validaciones posteriores en la línea 2 dentro de la hora, solo una se registra como trasbordo y la otra paga 0,50 €.
 
-#### RN.07. Hora de descuento de trasbordo
+#### R.N.07. Hora de descuento de trasbordo
 Para que se efectúe el descuento del trasbordo tiene que pasar menos de 1 hora entre los inicios de ambos viajes.
 
 **Pruebas de aceptación**
 - Comprobar que dos viajes en líneas distintas que empiezan a las 10:00 y a las 10:59 aplican trasbordo en el segundo.
 - Verificar que dos viajes en líneas distintas que empiezan a las 10:00 y a las 11:00 no aplican trasbordo, porque 60 minutos no es menos de 1 hora.
 
-#### RN.08. Tarifa base por viaje
-La tarifa base es 0,50 € para todo viaje que no sea trasbordo.
+#### R.N.08. Tarifa base por viaje
+La tarifa base es 0,50 € para todo viaje que no sea trasbordo ni se realice con un bonobús ilimitado.
 
 **Pruebas de aceptación**
 - Comprobar que el pago de un viaje que no es trasbordo tiene cantidad 0,50 €.
 - Verificar que el pago de un viaje con trasbordo no cobra la tarifa base y tiene cantidad 0,00 €.
 
-#### RN.09. Validación para solicitar parada de bajada
+#### R.N.09. Validación para solicitar parada de bajada
 Un pasajero solo podrá solicitar una parada de bajada desde la app si cuenta con una validación activa en ese mismo autobús y la parada seleccionada es posterior a la última parada superada por el vehículo.
 
 **Pruebas de aceptación**
 - Comprobar que un cliente con un viaje en curso en un autobús cuya última parada superada es la B puede solicitar la parada C, y la solicitud se acepta.
 - Verificar que se rechaza la solicitud de la parada A (anterior a la B), y también la de un cliente sin viaje en curso en ese autobús.
 
-#### RN.10. Cambio de línea en el trasbordo
+#### R.N.10. Cambio de línea en el trasbordo
 El descuento por trasbordo solo se aplicará si la segunda validación se realiza en una línea de autobús distinta a la del primer viaje.
 
 **Pruebas de aceptación**
 - Comprobar que un viaje en la línea 1 y otro en la línea 2 a los 30 minutos aplican trasbordo en el segundo.
 - Verificar que un viaje en la línea 1 y otro en la misma línea 1 a los 30 minutos no aplican trasbordo y el segundo paga 0,50 €.
 
-#### RN.11. Importe mínimo de recarga
+#### R.N.11. Importe mínimo de recarga
 Las recargas de saldo del bonobús virtual desde la aplicación deberán ser de un importe mínimo de 5,00 €.
 
 **Pruebas de aceptación**
 - Comprobar que una recarga de 5,00 € sobre un saldo de 10 € se acepta y el saldo queda en 15 €.
 - Verificar que una recarga de 4,99 € se rechaza y el saldo no cambia.
 
-#### RN.12. Saldo no negativo
+#### R.N.12. Saldo no negativo
 El saldo no puede ser menor que 0.
 
 **Pruebas de aceptación**
 - Comprobar que un bonobús con saldo 0,50 € puede pagar un viaje de 0,50 € y queda con saldo 0,00 €.
 - Verificar que un pago de 0,50 € con un saldo de 0,30 € se rechaza y el saldo sigue en 0,30 €.
 
-#### RN.13. Coherencia del método de pago
-El método de pago de un viaje es BONOBUS si y solo si el viaje está asociado a un bonobús. Únicamente en ese caso se descuenta el importe del saldo del bonobús.
+#### R.N.13. Coherencia del método de pago
+El método de pago de un viaje es BONOBUS si y solo si el viaje está asociado a un bonobús. Únicamente en ese caso, y solo si el bonobús no es ilimitado, se descuenta el importe del saldo.
 
 **Pruebas de aceptación**
 - Comprobar que un viaje asociado a un bonobús tiene método BONOBUS y se descuenta su importe del saldo.
 - Verificar que un viaje en efectivo o con tarjeta no tiene bonobús y no modifica el saldo de ningún bonobús, y que se rechaza un pago con método BONOBUS sin bonobús asociado.
+- Verificar que un viaje con un bonobús ilimitado tiene método BONOBUS y no modifica ningún saldo.
 
-#### RN.14. Identificadores únicos
-No puede haber dos usuarios con el mismo email, dos autobuses con la misma matrícula, dos paradas con el mismo código ni dos líneas con el mismo número. Dentro de una misma línea, tampoco puede haber dos paradas con el mismo número de orden.
+#### R.N.14. Identificadores únicos
+No puede haber dos usuarios con el mismo email, dos autobuses con la misma matrícula, dos paradas con el mismo código ni dos líneas con el mismo número. Dentro de una misma línea, tampoco puede haber dos paradas con el mismo número de orden y una parada no se repite dentro de una línea.
 
 **Pruebas de aceptación**
 - Comprobar que se rechaza registrar un segundo usuario con un email ya existente, y lo mismo con una matrícula, un código de parada o un número de línea repetidos.
 - Verificar que dos paradas de la misma línea no pueden tener el mismo número de orden, pero sí pueden tenerlo dos paradas de líneas distintas.
 
-#### RN.15. Estados de incidencia
+#### R.N.15. Estados de incidencia
 El estado de una incidencia solo puede ser "enviada", "en proceso" o "solucionada". Toda incidencia se registra inicialmente con estado "enviada".
 
 **Pruebas de aceptación**
 - Comprobar que una incidencia nueva se registra con estado "enviada" y puede pasar a "en proceso" y a "solucionada".
 - Verificar que se rechaza un estado que no sea "enviada", "en proceso" o "solucionada", como "pendiente".
 
-#### RN.16. Estados de atención al cliente
+#### R.N.16. Estados de atención al cliente
 El estado de una petición de atención al cliente solo puede ser "en espera", "procesando" o "finalizada".
 
 **Pruebas de aceptación**
 - Comprobar que una petición de atención al cliente puede tener los estados "en espera", "procesando" y "finalizada".
 - Verificar que se rechaza un estado distinto de esos tres, como "cancelada".
 
-#### RN.17. Coherencia temporal
+#### R.N.17. Coherencia temporal
 La fecha y hora de fin de un viaje no puede ser anterior a la de su inicio. La hora de salida de una parada no puede ser anterior a la hora de llegada. La fecha de la próxima ITV de un autobús es posterior a su fecha de matriculación.
 
 **Pruebas de aceptación**
@@ -454,7 +459,7 @@ Como usuario del transporte público, quiero que la aplicación responda rápida
 
 **Criterio de aceptación**
 
-- Las consultas de ubicación, paradas y ocupación deben responder en menos de 1 segundos en condiciones normales de funcionamiento.
+- Las consultas de ubicación, paradas y ocupación deben responder en menos de 1 segundo en condiciones normales de funcionamiento.
 - Las consultas principales deben responder en menos de 2 segundos con hasta 1.000 usuarios concurrentes.
 
 #### R.N.F.02. Actualización de la información
@@ -498,7 +503,7 @@ La información GPS debe permitir conocer la posición del autobús con suficien
 
 **Criterio de aceptación**
 
-- En condiciones normales, el error de ubicación no debe superar los 20 metros
+- En condiciones normales, el error de ubicación no debe superar los 20 metros.
 
 #### R.N.F.07. Tiempo de validación NFC
 
@@ -518,7 +523,7 @@ La aplicación debe informar de los problemas de conectividad sin presentar info
 
 #### R.N.F.09. Compatibilidad
 
-La aplicación debe funcionar correctamente en los dispositivos móviles y relojes intelegentes compatibles con el proyecto.
+La aplicación debe funcionar correctamente en los dispositivos móviles y relojes inteligentes compatibles con el proyecto.
 
 **Criterio de aceptación**
 
@@ -538,13 +543,14 @@ El sistema debe garantizar que las operaciones de validación y descuento de sal
 
 ### 5.1. Diagramas de clases UML
 
-<img width="1946" height="1195" alt="iissi1diagrama-v2" src="https://github.com/user-attachments/assets/0f68855d-4cf7-4286-a593-1a42f4e56273" />
+<img width="1942" height="1216" alt="diagramaiissi-v6 drawio" src="https://github.com/user-attachments/assets/657de66d-6124-4716-8405-8437ff8b08b0" />
+
 
 
 
 ### 5.2. Escenarios de prueba
 
-En este apartado se describen los escenarios de prueba del sistema SmartBus. Cada escenario incluye los requisitos que verifica, una descripción textual de la situación con datos de ejemplo, el resultado esperado, los objetos implicados y un diagrama de objetos UML con las instancias de las clases del modelo conceptual (7.1) en el estado resultante del escenario.
+En este apartado se describen los escenarios de prueba del sistema SmartBus. Cada escenario incluye los requisitos que verifica, una descripción textual de la situación con datos de ejemplo, el resultado esperado, los objetos implicados y un diagrama de objetos UML con las instancias de las clases del modelo conceptual (5.1) en el estado resultante del escenario.
 
 Por claridad, cada diagrama muestra solo los objetos y atributos relevantes para el escenario: las asociaciones obligatorias que no intervienen en él (por ejemplo, el pago de un viaje que no es objeto de la prueba) se omiten. Las clases asociación `Paradalinea` y `ParadaBus` se representan como objetos enlazados a los dos objetos que relacionan.
 
@@ -566,7 +572,8 @@ El cliente queda registrado correctamente y existe una asociación entre el obje
 
 **Diagrama de objetos:**
 
-<img width="2352" height="627" alt="EP-01" src="https://github.com/user-attachments/assets/112fb56b-7e7d-4bd8-b64f-6b08451ae270" />
+<img width="2352" height="627" alt="EP-01_1" src="https://github.com/user-attachments/assets/c5cb57af-71b4-4b71-972d-6427fd17b0df" />
+
 
 
 #### EP-02. Consulta de las paradas de una línea
@@ -587,7 +594,8 @@ La aplicación muestra las paradas en el orden A (1), B (2) y C (3), permitiendo
 
 **Diagrama de objetos:**
 
-<img width="2352" height="1986" alt="EP-02" src="https://github.com/user-attachments/assets/ed1c33cb-5eae-444b-9a46-a6701a79b35b" />
+<img width="2352" height="1986" alt="EP-02_1" src="https://github.com/user-attachments/assets/2bddea5a-91df-4e68-9120-0cea8789f01f" />
+
 
 
 #### EP-03. Consulta de la ubicación y del tiempo estimado de llegada
@@ -608,7 +616,8 @@ La aplicación muestra la Parada B como última parada registrada del autobús, 
 
 **Diagrama de objetos:**
 
-<img width="2352" height="1035" alt="EP-03" src="https://github.com/user-attachments/assets/11babd79-5840-47ca-bc67-9dcb056f8780" />
+<img width="2352" height="1035" alt="EP-03_1" src="https://github.com/user-attachments/assets/4fd9f2e0-c96e-4a22-9fbf-c59cbd9c87fb" />
+
 
 
 #### EP-04. Actualización de la ocupación del autobús
@@ -623,13 +632,14 @@ Al llegar a la Parada B, el sistema registra su paso (ParadaBus). En esa parada 
 
 **Resultado esperado:**
 
-La capacidad restante del autobús pasa a ser 20 − 6 + 4 = 18, es decir, hay 22 pasajeros a bordo y 18 plazas libres (R.F.02). La consulta de registro del autobús para ese día devuelve 6 subidas y 4 bajadas en la Parada B (R.F.04). En ningún momento la capacidad restante es negativa ni mayor que la capacidad máxima (RN.04).
+La capacidad restante del autobús pasa a ser 20 − 6 + 4 = 18, es decir, hay 22 pasajeros a bordo y 18 plazas libres (R.F.02). La consulta de subidas y bajadas por parada para ese día devuelve 6 subidas y 4 bajadas en la Parada B (R.F.04). En ningún momento la capacidad restante es negativa ni mayor que la capacidad máxima (RN.04).
 
 **Objetos implicados:** Bus, Viaje, ParadaBus, Paradalinea, Parada, Linea bus.
 
 **Diagrama de objetos:**
 
-<img width="2352" height="1548" alt="EP-04" src="https://github.com/user-attachments/assets/c1e2bf5b-026f-4be5-b4d5-559d71fe07ac" />
+<img width="2352" height="1545" alt="EP-04_1" src="https://github.com/user-attachments/assets/67156666-cdc7-4c3e-9f94-5bd40d6ad5ff" />
+
 
 
 #### EP-05. Autobús que alcanza su capacidad máxima
@@ -650,7 +660,8 @@ El autobús queda con capacidad restante 0 y se identifica como completo (RN.02)
 
 **Diagrama de objetos:**
 
-<img width="2352" height="411" alt="EP-05" src="https://github.com/user-attachments/assets/b6343f59-5123-41a7-987b-b84578f5beb3" />
+<img width="2352" height="408" alt="EP-05_1" src="https://github.com/user-attachments/assets/395924bc-92dd-475e-8bef-c168ee63d17f" />
+
 
 
 #### EP-06. Validación de un viaje con bonobús virtual
@@ -671,7 +682,8 @@ Con saldo suficiente, se registra el viaje, se genera el pago de 0,50 € con m�
 
 **Diagrama de objetos:**
 
-<img width="2352" height="825" alt="EP-06" src="https://github.com/user-attachments/assets/a15c0028-e45b-4a05-9d87-01da32eb02eb" />
+<img width="2352" height="822" alt="EP-06_1" src="https://github.com/user-attachments/assets/b23173b3-9d9d-40d0-b230-3210a8144be4" />
+
 
 
 #### EP-07. Recarga del saldo del bonobús virtual
@@ -717,7 +729,8 @@ El segundo pago queda marcado como trasbordo con cantidad 0,00 € y el saldo de
 
 **Diagrama de objetos:**
 
-<img width="2352" height="1671" alt="EP-08" src="https://github.com/user-attachments/assets/50181af1-3b6f-452e-9824-1b6a9ed552d8" />
+<img width="2352" height="1668" alt="EP-08_1" src="https://github.com/user-attachments/assets/305fe190-4224-4585-ac08-a2a411793ef1" />
+
 
 
 #### EP-09. Solicitud de parada de bajada
@@ -738,7 +751,8 @@ El sistema acepta la solicitud y la Parada C figura como destino del viaje en cu
 
 **Diagrama de objetos:**
 
-<img width="2352" height="2175" alt="EP-09" src="https://github.com/user-attachments/assets/822c360f-36b0-4620-9c31-988dd773e2b8" />
+<img width="2352" height="2169" alt="EP-09_1" src="https://github.com/user-attachments/assets/d44fe200-33fa-4a69-8e76-0f4f38e720a9" />
+
 
 
 #### EP-10. Notificación de avería de un autobús
@@ -759,10 +773,11 @@ La incidencia queda registrada con estado "enviada" y asociada al conductor y al
 
 **Diagrama de objetos:**
 
-<img width="2352" height="2001" alt="EP-10" src="https://github.com/user-attachments/assets/520d4fe7-43b7-4b7a-b634-e63f616f8d66" />
+<img width="2352" height="1992" alt="EP-10_1" src="https://github.com/user-attachments/assets/7fd4ea3d-b470-4e37-8218-824c5d602ea2" />
 
 
-## 8. Matrices de trazabilidad
+
+## 6. Matrices de trazabilidad
 
 - Matriz de trazabilidad entre los elementos del modelo conceptual y los requisitos.
 
@@ -771,15 +786,15 @@ La incidencia queda registrada con estado "enviada" y asociada al conductor y al
 | **R.I.01** | `Usuario` | | `RN.14` |
 | **R.I.02** | `Admin`, `Usuario`, `Conductor`, `Incidencia` | `contrata` (Admin-Conductor), `gestiona` (Admin-Incidencia) | `{Completa, disjunta}` (Usuarios) |
 | **R.I.03** | `Conductor`, `Usuario`, `Bus` | `conduce` (Conductor-Bus) | `{Completa, disjunta}` (Usuarios) |
-| **R.I.04** | `Cliente`, `Usuario`, `Bonobus` | `tiene` (Cliente-Bonobus) | `{Completa, disjunta}` (Usuarios) |
+| **R.I.04** | `Cliente`, `Usuario`, `Bonobus`, `Parada` | `tiene` (Cliente-Bonobus), sube o baja (Cliente.Parada) | `{Completa, disjunta}` (Usuarios) |
 | **R.I.05** | `Incidencia`, `Conductor`, `Admin` | `notifica` (Conductor-Incidencia), `gestiona` (Admin-Incidencia) | `RN.15` |
 | **R.I.06** | `Bus`, `Linea bus`, `Conductor` | `tiene` (Linea bus-Bus), `conduce` (Conductor-Bus) | `RN.04`, `RN.14`, `RN.17` |
-| **R.I.07** | `Linea bus`, `Bus`, `Paradalinea`, `Parada` | `tiene` (Linea bus-Bus), `Paradalinea` (Linea bus-Parada) | `RN.14` |
+| **R.I.07** | `Linea bus`, `Bus`, `Paradalinea`, `Parada` | `tiene` (Linea bus-Bus), `Paradalinea` (Linea bus-Parada) | `RN.5`, `RN.14` |
 | **R.I.08** | `Parada` | | `RN.14` |
 | **R.I.09** | `Paradalinea`, `Linea bus`, `Parada` | `Paradalinea` (Linea bus-Parada) | `RN.14` |
 | **R.I.10** | `ParadaBus`, `Bus`, `Paradalinea` | `ParadaBus` (Bus-Paradalinea) | `RN.17` |
 | **R.I.11** | `Atencion cliente`, `Cliente`, `Admin` | `tiene` (Cliente-Atencion cliente), `gestiona` (Admin-Atencion cliente) | `RN.16` |
-| **R.I.12** | `Viaje`, `Bus`, `Bonobus`, `Parada` | `realiza` (Bus-Viaje), `tiene` (Bonobus-Viaje) | `RN.07`, `RN.10`, `RN.13`, `RN.17` |
+| **R.I.12** | `Viaje`, `Bus`, `Bonobus`, `Parada` | `realiza` (Bus-Viaje), `tiene` (Bonobus-Viaje) | `RN.5`, `RN.07`, `RN.10`, `RN.13`, `RN.17` |
 | **R.I.13** | `Pago`, `Viaje` | `hace` (Viaje-Pago) | `RN.06`, `RN.08`, `RN.13` |
 | **R.I.14** | `Bonobus`, `Cliente` | `tiene` (Cliente-Bonobus), `tiene` (Bonobus-Viaje) | `RN.03`, `RN.12` |
 | **R.I.15** | `Pago`, `MetodoPago` | | `RN.13` |
@@ -815,7 +830,7 @@ La incidencia queda registrada con estado "enviada" y asociada al conductor y al
 | **R.N.02** | `Bus` | | Regla de comportamiento (sin anotación) |
 | **R.N.03** | `Bonobus` | | Anotación en `Bonobus` |
 | **R.N.04** | `Bus` | | Anotación en `Bus` |
-| **R.N.05** | `Bonobus`, `Viaje` | `tiene` (Bonobus-Viaje) | Regla de comportamiento (sin anotación) |
+| **R.N.05** | `Lineabus`, `Paradalinea`,`Parada`, `Viaje, Bus`| `realiza` (Bus-Viaje), `tiene` (Linea bus-bus) | Anotaciones en Linea bus y Viaje |
 | **R.N.06** | `Viaje`, `Pago` | `hace` (Viaje-Pago) | Anotación en `Pago` |
 | **R.N.07** | `Viaje` | | Anotación en `Viaje` |
 | **R.N.08** | `Pago` | | Anotación en `Pago` |
@@ -832,7 +847,7 @@ La incidencia queda registrada con estado "enviada" y asociada al conductor y al
 
 -- fin entregable 2 --
 
-## 9. Modelo relacional en 3FN
+## 7. Modelo relacional en 3FN
 
 El esquema se obtiene del [diagrama de clases de SmartBus](https://github.com/user-attachments/assets/0f68855d-4cf7-4286-a593-1a42f4e56273) y de los requisitos de información R.I.01 a R.I.15.
 
@@ -840,34 +855,34 @@ El esquema se obtiene del [diagrama de clases de SmartBus](https://github.com/us
 
 | Relación | Atributos | Claves externas | Otras claves únicas |
 |---|---|---|---|
-| Usuario | **idUsuario**, nombre, apellido, email, hashContrasena, fechaRegistro | — | email |
+| Usuario | **idUsuario**, nombre, apellidos, email, hashContrasena, fechaRegistro | — | email |
 | Admin | **idUsuario** | idUsuario → Usuario | — |
 | Conductor | **idUsuario**, contrato | idUsuario → Usuario | — |
 | Cliente | **idUsuario** | idUsuario → Usuario | — |
 | Contrata | **idAdmin**, **idConductor** | idAdmin → Admin, idConductor → Conductor | — |
-| AtencionCliente | **idPeticion**, fechaHora, estado, motivo, idCliente, idAdmin | idCliente → Cliente, idAdmin → Admin | — |
-| Incidencia | **idIncidencia**, fechaHora, motivo, estado, idConductor, idAdmin, matricula | idConductor → Conductor, idAdmin → Admin, matricula → Bus | — |
+| AtencionCliente | **idPeticion**, fechayhora, estado, motivo, idCliente, idAdmin | idCliente → Cliente, idAdmin → Admin | — |
+| Incidencia | **idIncidencia**, fechayhora, motivo, estado, idConductor, idAdmin, matricula | idConductor → Conductor, idAdmin → Admin, matricula → Bus | — |
 | Parada | **codigo**, calle, nombre | — | — |
-| LineaBus | **numero**, idaYVuelta, paradaInicio, paradaFin | paradaInicio → Parada, paradaFin → Parada | — |
+| LineaBus | **numero**, idayvuelta, paradainicio, paradafin | paradaInicio → Parada, paradaFin → Parada | — |
 | ParadaLinea | **numLinea**, **orden**, codigoParada | numLinea → LineaBus, codigoParada → Parada | (numLinea, codigoParada) |
-| Bus | **matricula**, fechaMatriculacion, fechaProximaITV, capacidadRestante, capacidadMaxima, idConductor, numLinea | idConductor → Conductor, numLinea → LineaBus | idConductor |
-| ParadaBus | **matricula**, **numLinea**, **orden**, **horaLlegada**, horaSalida? | matricula → Bus, (numLinea, orden) → ParadaLinea | — |
+| Bus | **matricula**, fechaMatriculacion, fechaproximaITV, capacidadrestante, capacidadMaxima, idConductor, numLinea | idConductor → Conductor, numLinea → LineaBus | idConductor |
+| ParadaBus | **matricula**, **numLinea**, **orden**, **horallegada**, horasalida? | matricula → Bus, (numLinea, orden) → ParadaLinea | — |
 | SubeOBaja | **idCliente**, **codigoParada** | idCliente → Cliente, codigoParada → Parada | — |
 | Bonobus | **idBonobus**, saldo, ilimitado, vinculadoNFC, idCliente | idCliente → Cliente | — |
-| Viaje | **idViaje**, fechaHoraInicio, fechaHoraFin?, paradaInicio, paradaFin?, matricula, idBonobus? | paradaInicio → Parada, paradaFin → Parada, matricula → Bus, idBonobus → Bonobus | — |
+| Viaje | **idViaje**, fechyhorainicio, fechayhorafin?, paradainicio, paradafin?, matricula, idBonobus? | paradainicio → Parada, paradafin → Parada, matricula → Bus, idBonobus → Bonobus | — |
 | Pago | **idViaje**, metodo, trasbordo | idViaje → Viaje | — |
 
-### 9.1. Justificación de la estrategia de transformación de jerarquías
+### 7.1. Justificación de la estrategia de transformación de jerarquías
 
 La especialización de Usuario en Admin, Conductor y Cliente es **completa y disjunta**. Cada usuario pertenece a exactamente uno de los tres subtipos. Se utiliza una tabla para la superclase y una por cada subtipo. El identificador de cada subtipo es a la vez clave primaria y clave externa a Usuario.
 
 Así, el correo es único para todos los perfiles, solo los conductores tienen contrato y las referencias distinguen los roles. Por ejemplo, Incidencia.idConductor debe identificar a un conductor. Las claves externas por sí solas no garantizan la especialización completa y disjunta. El alta y los cambios de perfil deben comprobar que al finalizar la transacción exista exactamente una fila entre las tres tablas de subtipos para ese usuario.
 
-### 9.2. Normalización en 3FN
+### 7.2. Normalización en 3FN
 
 Cada atributo contiene un solo valor y los datos que no forman parte de una clave dependen de la clave completa y no de otros atributos no clave. Por ejemplo, en Pago calculamos la cantidad a partir de trasbordo para evitar guardar un dato redundante. Según las reglas RN.06 y RN.08, un trasbordo cuesta 0,00 € y un viaje normal cuesta 0,50 €.
 
-### 10. Matriz de trazabilidad MC/SQL (opcional):
+### 8. Matriz de trazabilidad MC/SQL (opcional):
 
 - Restricciones sobre el MC / Elementos del modelo tecnológico (SQL) (Triggers, checks, etc.)
 - Incluir Reglas de negocio — Constraints/Triggers en las matrices de trazabilidad para el entregable 3
