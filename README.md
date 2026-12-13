@@ -300,7 +300,7 @@ Como conductor quiero registrarme en la base de datos a la vez que mi contrato, 
 ##### R.I.04. Cliente
 Como cliente quiero registrarme en la base de datos y que se me asigne un bonobús, pudiendo tener más de uno, para realizar viajes en los autobuses. Además, quiero que el sistema registre las paradas en las que subo, que detecta el propio autobús, y en las que bajo, que detecta un sensor, para que queden guardadas las paradas que utilizo.
 ##### R.I.05. Incidencia
-Como conductor quiero notificar incidencias con su fecha y hora, su motivo y su estado, que puede ser enviada, en proceso o solucionada. Cada incidencia queda asignada a un administrador desde que se registra, y es quien la gestiona hasta su resolución.
+Como conductor quiero notificar incidencias con su fecha y hora, su motivo y su estado, que puede ser enviada, en proceso o solucionada. Una incidencia nueva no tiene administrador; cuando un administrador la asume, queda asignada a él y es quien la gestiona hasta su resolución.
 ##### R.I.06. Bus
 Como administrador quiero registrar los autobuses en la base de datos con su matrícula, su fecha de matriculación, la fecha de la próxima ITV, y la capacidad restante, que se inicializará con la capacidad total del autobús, restará en 1 cada vez que un cliente suba en él y subirá en 1 cada vez que un cliente baje de él; para asignarle un conductor y una línea de bus y poder registrar su paso por las paradas de esa línea. 
 ##### R.I.07. Linea Bus
@@ -312,7 +312,7 @@ Como usuario quiero poder ver las paradas pertenecientes a la línea con su núm
 ##### R.I.10. Parada Bus
 Como usuario quiero poder saber las paradas por las que pasa un bus, con la hora de llegada y la hora de salida (ambas fecha y hora) de cada paso, para poder ver dónde se encuentra el autobús. Cada vez que un bus pasa por una parada de su línea se registra un paso nuevo, por lo que un mismo bus puede tener varios pasos por la misma parada en distintos momentos. La hora de salida se registra cuando el bus abandona la parada, por lo que un paso recién llegado todavía no la tiene.
 ##### R.I.11. Atención al cliente
-Como cliente quiero poder acceder a la atención al cliente, indicando la fecha y hora, el estado, que puede ser en espera, procesando o finalizada, y el motivo, para que el administrador la gestione y la solucione cuanto antes. Cada petición queda asignada a un administrador desde que se registra.
+Como cliente quiero poder acceder a la atención al cliente, indicando la fecha y hora, el estado, que puede ser en espera, procesando o finalizada, y el motivo, para que el administrador la gestione y la solucione cuanto antes. Una petición nueva no tiene administrador hasta que uno la asume y la gestiona.
 ##### R.I.12. Viaje
 Como cliente quiero poder registrar mis viajes, con la fecha y hora de inicio, la fecha y hora de fin, la parada inicio y la parada fin, para poder realizar los pagos correspondientes, y para poder actualizar la capacidad del bus; el cliente se identifica a través del bonobús, los viajes en efectivo o con tarjeta no tienen cliente asociado.
 ##### R.I.13. Pago
@@ -500,20 +500,20 @@ Como usuario del transporte público, quiero que la aplicación tenga una interf
 
 #### R.N.F.06. Precisión de la ubicación
 
-El error de ubicación no debe superar los 20 metros con señal GPS disponible.
+La información GPS debe permitir conocer la posición del autobús con suficiente precisión.
 
 **Criterio de aceptación**
 
-- En condiciones normales, el error de ubicación no debe superar los 20 metros.
+- El error de ubicación no debe superar los 20 metros con señal GPS disponible.
 
 #### R.N.F.07. Tiempo de validación NFC
 
-El resultado de la validación debe mostrarse en menos de 2 segundos con conexión de datos disponible.
+La validación del bonobús virtual debe realizarse rápidamente para evitar colas al subir al autobús.
 
 **Criterio de aceptación**
 
-- El resultado de la validación debe mostrarse en menos de 2 segundos en condiciones normales.
-
+- El resultado de la validación debe mostrarse en menos de 2 segundos con conexión de datos disponible.
+- 
 #### R.N.F.08. Gestión de la pérdida de conexión
 
 La aplicación debe informar de los problemas de conectividad sin presentar información desactualizada como si fuera actual.
@@ -566,7 +566,7 @@ Se comprueba también que, si otra persona intenta registrarse con el mismo corr
 
 **Resultado esperado:**
 
-El cliente queda registrado correctamente y existe una asociación entre el objeto Cliente y su objeto Bonobus, de modo que existe una asociación entre el objeto Cliente y su objeto Bonobus. El segundo registro con el mismo correo no crea ningún usuario.
+El cliente queda registrado correctamente y existe una asociación entre el objeto Cliente y su objeto Bonobus. El segundo registro con el mismo correo no crea ningún usuario.
 
 **Objetos implicados:** Cliente (subclase de Usuario), Bonobus.
 
@@ -764,11 +764,11 @@ El sistema acepta la solicitud y la Parada C figura como destino del viaje en cu
 
 Un conductor está realizando un servicio con un autobús de la línea 1 y acaba de pasar por la Parada C. Durante el recorrido el vehículo sufre una avería. El conductor accede al sistema y notifica la incidencia indicando el motivo, y el sistema registra su fecha y hora.
 
-La incidencia queda asociada al conductor que la notifica, al autobús afectado y a un administrador que la gestiona. Su estado inicial es "enviada" (RN.15). Posteriormente, el administrador consulta las incidencias no solucionadas de la línea (R.F.10) y actualiza el estado de la incidencia a "en proceso" y después a "solucionada".
+La incidencia queda asociada al conductor que la notifica y al autobús afectado, sin administrador todavía. Su estado inicial es "enviada" (RN.15). Después, un administrador la asume, consulta las incidencias no solucionadas de la línea (R.F.10) y actualiza el estado a "en proceso" y después a "solucionada".
 
 **Resultado esperado:**
 
-La incidencia queda registrada con estado "enviada" y asociada al conductor y al autobús. El conductor la ve entre las incidencias que ha notificado (R.F.17) y aparece en el historial de incidencias del autobús (R.F.18). El administrador puede cambiar su estado únicamente entre "enviada", "en proceso" y "solucionada" (RN.15).
+La incidencia queda registrada con estado "enviada" y asociada al conductor y al autobús; al asumirla un administrador, queda asociada también a él. El conductor la ve entre las incidencias que ha notificado (R.F.17) y aparece en el historial de incidencias del autobús (R.F.18). El administrador puede cambiar su estado únicamente entre "enviada", "en proceso" y "solucionada" (RN.15).
 
 **Objetos implicados:** Conductor, Admin, Bus, Incidencia, Linea bus, ParadaBus, Paradalinea, Parada.
 
