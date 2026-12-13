@@ -544,8 +544,7 @@ El sistema debe garantizar que las operaciones de validación y descuento de sal
 
 ### 5.1. Diagramas de clases UML
 
-<img width="2001" height="1601" alt="diagramaiissi1-v8 drawio" src="https://github.com/user-attachments/assets/856085f6-5b16-4704-8196-125f042a8d9a" />
-
+<img width="1935" height="1194" alt="diagramaissi1-v9 drawio" src="https://github.com/user-attachments/assets/0e7cf664-95e7-4100-a60b-7df715a9f2c3" />
 
 
 
@@ -859,15 +858,14 @@ El esquema se obtiene del [diagrama de clases de SmartBus](https://github.com/us
 |---|---|---|---|
 | Usuario | **idUsuario**, nombre, apellidos, email, hashContrasena, fechaRegistro | — | email |
 | Admin | **idUsuario** | idUsuario → Usuario | — |
-| Conductor | **idUsuario**, contrato | idUsuario → Usuario | — |
+| Conductor | **idUsuario**, contrato | idUsuario → Usuario, idAdmin → Admin | — |
 | Cliente | **idUsuario** | idUsuario → Usuario | — |
-| Contrata | **idAdmin**, **idConductor** | idAdmin → Admin, idConductor → Conductor | — |
-| AtencionCliente | **idPeticion**, fechayhora, estado, motivo, idCliente, idAdmin | idCliente → Cliente, idAdmin → Admin | — |
-| Incidencia | **idIncidencia**, fechayhora, motivo, estado, idConductor, idAdmin, matricula | idConductor → Conductor, idAdmin → Admin, matricula → Bus | — |
+| AtencionCliente | **idPeticion**, fechayhora, estado, motivo, idCliente, idAdmin? | idCliente → Cliente, idAdmin → Admin | — |
+| Incidencia | **idIncidencia**, fechayhora, motivo, estado, idConductor, idAdmin?, matricula | idConductor → Conductor, idAdmin → Admin, matricula → Bus | — |
 | Parada | **codigo**, calle, nombre | — | — |
 | LineaBus | **numero**, idayvuelta, paradainicio, paradafin | paradainicio → Parada, paradafin → Parada | — |
 | ParadaLinea | **numLinea**, **orden**, codigoParada | numLinea → LineaBus, codigoParada → Parada | (numLinea, codigoParada) |
-| Bus | **matricula**, fechaMatriculacion, fechaproximaITV, capacidadrestante, capacidadMaxima, idConductor, numLinea | idConductor → Conductor, numLinea → LineaBus | idConductor |
+| Bus | **matricula**, fechaMatriculacion, fechaproximaITV, capacidadrestante, capacidadMaxima, idConductor?, numLinea? | idConductor → Conductor, numLinea → LineaBus | idConductor |
 | ParadaBus | **matricula**, **numLinea**, **orden**, **horallegada**, horasalida? | matricula → Bus, (numLinea, orden) → ParadaLinea | — |
 | SubeOBaja | **idCliente**, **codigoParada** | idCliente → Cliente, codigoParada → Parada | — |
 | Bonobus | **idBonobus**, saldo, ilimitado, vinculadoNFC, idCliente | idCliente → Cliente | — |
