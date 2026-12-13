@@ -46,7 +46,7 @@ CREATE TABLE atencion_cliente (
     estado ENUM('en espera', 'procesando', 'finalizada') NOT NULL DEFAULT 'en espera', -- RN.16
     motivo TEXT NOT NULL,
     id_cliente INT NOT NULL, -- Cliente (1) tiene (*) Atencion cliente
-    id_admin INT NULL,       -- Admin (1) gestiona (*) Atencion cliente
+    id_admin INT NULL,       -- Admin (0..1) gestiona (*) Atencion cliente
     CONSTRAINT fk_atencion_cliente FOREIGN KEY (id_cliente)
         REFERENCES cliente(id_usuario) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_atencion_admin FOREIGN KEY (id_admin)
@@ -58,9 +58,9 @@ CREATE TABLE bonobus (
     saldo DECIMAL(5, 2) NOT NULL DEFAULT 0.00,
     ilimitado BOOLEAN NOT NULL DEFAULT FALSE,
     vinculado_nfc BOOLEAN NOT NULL DEFAULT FALSE,
-    id_cliente INT NULL, -- Cliente (1) tiene Bonobus
+    id_cliente INT NOT NULL, -- Cliente (1) tiene Bonobus
     CONSTRAINT fk_bonobus_cliente FOREIGN KEY (id_cliente)
-        REFERENCES cliente(id_usuario) ON DELETE SET NULL ON UPDATE CASCADE,
+        REFERENCES cliente(id_usuario) ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT chk_bonobus_saldo CHECK (saldo >= 0.00 AND saldo <= 50.00) -- RN.03 y RN.12
 );
 
@@ -96,8 +96,8 @@ CREATE TABLE bus (
     fecha_proxima_itv DATE NOT NULL,
     capacidad_restante INT NOT NULL,
     capacidad_maxima INT NOT NULL,
-    id_conductor INT NULL, -- Conductor (1) conduce Bus (1)
-    id_linea INT NULL,     -- Linea bus (1) tiene (*) Bus
+    id_conductor INT NULL, -- Conductor (0..1) conduce Bus (0..1)
+    id_linea INT NULL,     -- Linea bus (0..1) tiene (*) Bus
     CONSTRAINT uq_bus_matricula UNIQUE (matricula), -- RN.14: matrícula única
     CONSTRAINT uq_bus_conductor UNIQUE (id_conductor),
     CONSTRAINT fk_bus_conductor FOREIGN KEY (id_conductor)
@@ -112,28 +112,39 @@ CREATE TABLE bus (
 CREATE TABLE parada_linea (
     id_linea INT NOT NULL,
     id_parada INT NOT NULL,
-    numero INT NOT NULL, -- Orden de la parada dentro de la línea
+    orden INT NOT NULL, -- Orden de la parada dentro de la línea
     PRIMARY KEY (id_linea, id_parada),
-    CONSTRAINT uq_parada_linea_orden UNIQUE (id_linea, numero), -- RN.14: no hay dos paradas con el mismo número en una línea
+    CONSTRAINT uq_parada_linea_orden UNIQUE (id_linea, orden), -- RN.14: no hay dos paradas con el mismo orden en una línea
     CONSTRAINT fk_paradalinea_linea FOREIGN KEY (id_linea)
         REFERENCES linea_bus(id) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_paradalinea_parada FOREIGN KEY (id_parada)
         REFERENCES parada(id) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- Clase de asociación entre Bus y Parada
+-- Paso de un Bus por una Paradalinea
 CREATE TABLE parada_bus (
     id INT AUTO_INCREMENT PRIMARY KEY,
     id_bus INT NOT NULL,
+    id_linea INT NOT NULL,
     id_parada INT NOT NULL,
-    hora_llegada TIME NOT NULL,
-    hora_salida TIME NOT NULL,
+    hora_llegada DATETIME NOT NULL,
+    hora_salida DATETIME NULL,
     CONSTRAINT fk_paradabus_bus FOREIGN KEY (id_bus)
         REFERENCES bus(id) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT fk_paradabus_parada FOREIGN KEY (id_parada)
-        REFERENCES parada(id) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT chk_paradabus_horas CHECK (hora_salida >= hora_llegada) -- RN.17
+    CONSTRAINT fk_paradabus_paradalinea FOREIGN KEY (id_linea, id_parada)
+        REFERENCES parada_linea(id_linea, id_parada) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT chk_paradabus_horas CHECK (hora_salida IS NULL OR hora_salida >= hora_llegada) -- RN.17
 ) ;
+
+CREATE TABLE sube_o_baja (
+    id_cliente INT NOT NULL,
+    id_parada INT NOT NULL,
+    PRIMARY KEY (id_cliente, id_parada),
+    CONSTRAINT fk_subeobaja_cliente FOREIGN KEY (id_cliente)
+        REFERENCES cliente(id_usuario) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_subeobaja_parada FOREIGN KEY (id_parada)
+        REFERENCES parada(id) ON DELETE CASCADE ON UPDATE CASCADE
+);
 
 CREATE TABLE incidencia (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -142,7 +153,7 @@ CREATE TABLE incidencia (
     estado ENUM('enviada', 'en proceso', 'solucionada') NOT NULL DEFAULT 'enviada', -- RN.15
     id_conductor INT NOT NULL, -- Conductor (1) notifica (*) Incidencia
     id_bus INT NOT NULL,       -- Bus (1) tiene (*) Incidencia
-    id_admin INT NULL,         -- Admin (1) gestiona (*) Incidencia
+    id_admin INT NULL,         -- Admin (0..1) gestiona (*) Incidencia
     CONSTRAINT fk_incidencia_conductor FOREIGN KEY (id_conductor)
         REFERENCES conductor(id_usuario) ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT fk_incidencia_bus FOREIGN KEY (id_bus)
@@ -161,21 +172,18 @@ CREATE TABLE viaje (
     fecha_y_hora_fin DATETIME NULL,
     parada_inicio INT NOT NULL,
     parada_fin INT NULL,
-    id_cliente INT NOT NULL, -- Cliente realiza Viaje
     id_bus INT NOT NULL,     -- Bus realiza Viaje
     id_bonobus INT NULL,     -- Bonobus (0..1) tiene (*) Viaje
     CONSTRAINT fk_viaje_parada_inicio FOREIGN KEY (parada_inicio)
         REFERENCES parada(id) ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT fk_viaje_parada_fin FOREIGN KEY (parada_fin)
         REFERENCES parada(id) ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT fk_viaje_cliente FOREIGN KEY (id_cliente)
-        REFERENCES cliente(id_usuario) ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT fk_viaje_bus FOREIGN KEY (id_bus)
         REFERENCES bus(id) ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT fk_viaje_bonobus FOREIGN KEY (id_bonobus)
         REFERENCES bonobus(id) ON DELETE SET NULL ON UPDATE CASCADE,
     CONSTRAINT chk_viaje_fechas CHECK (fecha_y_hora_fin IS NULL OR fecha_y_hora_fin >= fecha_y_hora_inicio) -- RN.17
-    -- Nota RN.07 y RN.10: validar transbordo (< 60 min y línea distinta al viaje anterior) en Trigger
+    -- Nota RN.07 y RN.10: validar trasbordo (< 60 min y línea distinta al viaje anterior) en Trigger
 );
 
 CREATE TABLE pago (
@@ -188,8 +196,8 @@ CREATE TABLE pago (
     CONSTRAINT fk_pago_viaje FOREIGN KEY (id_viaje)
         REFERENCES viaje(id) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT chk_pago_tarifa CHECK (
-        (trasbordo = TRUE AND cantidad = 0.25) OR
-        (trasbordo = FALSE AND cantidad = 0.50)
-    ) -- RN.06 (tarifa base 0,50 €) y RN.09 (en trasbordo, cantidad = 0,25 €)
+        (trasbordo = TRUE AND cantidad = 0.00) OR
+        (trasbordo = FALSE AND cantidad IN (0.00, 0.50))
+    ) -- RN.06 (en trasbordo, cantidad = 0,00 €) y RN.08 (tarifa base 0,50 €; 0,00 € con bonobús ilimitado, validar en Trigger)
     -- Nota RN.13: Si metodo = 'BONOBUS', el viaje asociado debe tener id_bonobus NOT NULL (validar en Trigger)
-)
+);
