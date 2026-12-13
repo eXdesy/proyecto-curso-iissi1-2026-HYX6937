@@ -892,7 +892,7 @@ Esta matriz relaciona los elementos del modelo conceptual (MC) con su implementa
 |:---|:---|:---|:---|:---|
 | `usuario` | Tabla | `Usuario`; especialización `Admin`, `Conductor`, `Cliente` | PK `id`; `tipo_usuario ENUM('ADMIN','CONDUCTOR','CLIENTE')`; `uq_usuario_email` | RN.14 |
 | `admin`, `conductor`, `cliente` | Tablas + PK/FK | Subtipos de `Usuario`; `contrata` (Admin–Conductor) | PK/FK `id_usuario → usuario`; `fk_conductor_admin` establece el administrador contratante | — |
-| `atencion_cliente` | Tabla + FK/ENUM | `Atencion cliente`; `tiene` (Cliente–Atención); `gestiona` (Admin–Atención) | `fk_atencion_cliente`, `fk_atencion_admin`; estado `ENUM('en espera','procesando','finalizada')` | RN.16 |
+| `atencion_cliente` | Tabla + FK/ENUM | `Atencion cliente`; `tiene` (Cliente-Atención); `gestiona` (Admin–Atención) | `fk_atencion_cliente`, `fk_atencion_admin`; estado `ENUM('en espera','procesando','finalizada')` | RN.16 |
 | `bonobus` | Tabla + FK/CHECK | `Bonobus`; `tiene` (Cliente–Bonobús) | `fk_bonobus_cliente`; `chk_bonobus_saldo` exige saldo entre 0,00 y 50,00 € | RN.03, RN.12 |
 | `parada` | Tabla + UNIQUE | `Parada` | PK `id`; `uq_parada_codigo` hace único el código de parada | RN.14 |
 | `linea_bus` | Tabla + FK/UNIQUE | `Linea bus`; origen y destino de línea | `uq_linea_numero`; FKs `fk_linea_parada_inicio` y `fk_linea_parada_fin` hacia `parada` | RN.14 |
@@ -909,8 +909,8 @@ Esta matriz relaciona los elementos del modelo conceptual (MC) con su implementa
 | Trigger SQL | Entidad(es) / asociación(es) del MC | Comprobación o acción realizada | RN cubierta(s) |
 |:---|:---|:---|:---|
 | `trg_usuario_before_update` | `Usuario` y su especialización | Impide cambiar `tipo_usuario` después del alta, preservando el perfil asignado. | — |
-| `trg_admin_before_insert` | `Admin`–`Usuario` | Comprueba que el usuario referenciado tenga tipo `ADMIN`. | — |
-| `trg_conductor_before_insert` | `Conductor`–`Usuario` | Comprueba que el usuario referenciado tenga tipo `CONDUCTOR`. | — |
+| `trg_admin_before_insert` | `Admin`-`Usuario` | Comprueba que el usuario referenciado tenga tipo `ADMIN`. | — |
+| `trg_conductor_before_insert` | `Conductor`-`Usuario` | Comprueba que el usuario referenciado tenga tipo `CONDUCTOR`. | — |
 | `trg_cliente_before_insert` | `Cliente`–`Usuario` | Comprueba que el usuario referenciado tenga tipo `CLIENTE`. Junto con el `ENUM` y los tres triggers anteriores implementa la jerarquía completa y disjunta. | — |
 | `trg_bonobus_before_delete` | `Bonobus` | Impide eliminar un bonobús que conserve saldo positivo. | RN.12 |
 | `trg_parada_bus_before_insert` | `Bus`, `Linea bus`, `ParadaBus` | Verifica que el paso registrado pertenezca a la línea asignada al autobús. | RN.05 |
@@ -925,23 +925,23 @@ Esta matriz relaciona los elementos del modelo conceptual (MC) con su implementa
 
 | Regla de negocio | Elemento(s) SQL que la implementan |
 |:---|:---|
-| RN.01 — Saldo suficiente | `trg_pago_before_insert`, `trg_pago_after_insert` |
-| RN.02 — Autobús completo | `trg_viaje_before_insert` |
-| RN.03 — Límite de saldo | `chk_bonobus_saldo` |
-| RN.04 — Aforo lógico | `chk_bus_capacidad`, `trg_viaje_before_insert`, `trg_viaje_after_insert`, `trg_viaje_after_update` |
-| RN.05 — Coherencia de paradas de línea y viaje | FKs de `parada_linea`, `trg_parada_bus_before_insert`, `trg_viaje_before_insert` |
-| RN.06 — Descuento en el trasbordo | `chk_pago_tarifa`, `trg_pago_before_insert` |
-| RN.07 — Límite temporal del trasbordo | `trg_pago_before_insert` |
-| RN.08 — Tarifa base por viaje | `chk_pago_tarifa`, `trg_pago_before_insert` |
-| RN.09 — Validación para solicitar parada de bajada | `sp_solicitar_parada_bajada` (procedimiento almacenado) |
-| RN.10 — Cambio de línea en el trasbordo | `trg_pago_before_insert` |
-| RN.11 — Importe mínimo de recarga | `sp_recargar_bonobus` (procedimiento almacenado) |
-| RN.12 — Saldo no negativo | `chk_bonobus_saldo`, `trg_bonobus_before_delete`, `trg_pago_before_insert`, `trg_pago_after_insert` |
-| RN.13 — Coherencia del método de pago | `pago.metodo`, `fk_pago_viaje`, `uq_pago_viaje`, `trg_pago_before_insert` |
-| RN.14 — Identificadores únicos | `uq_usuario_email`, `uq_parada_codigo`, `uq_linea_numero`, `uq_bus_matricula`, `uq_parada_linea_orden` |
-| RN.15 — Estados de incidencia | `incidencia.estado`, `trg_incidencia_before_insert`, `sp_gestionar_incidencia` |
-| RN.16 — Estados de atención al cliente | `atencion_cliente.estado`, `sp_gestionar_peticion` |
-| RN.17 — Coherencia temporal | `chk_bus_itv`, `chk_paradabus_horas`, `chk_viaje_fechas`, `trg_viaje_before_insert`, `trg_viaje_after_update` |
+| RN.01 Saldo suficiente | `trg_pago_before_insert`, `trg_pago_after_insert` |
+| RN.02 Autobús completo | `trg_viaje_before_insert` |
+| RN.03 Límite de saldo | `chk_bonobus_saldo` |
+| RN.04 Aforo lógico | `chk_bus_capacidad`, `trg_viaje_before_insert`, `trg_viaje_after_insert`, `trg_viaje_after_update` |
+| RN.05 Coherencia de paradas de línea y viaje | FKs de `parada_linea`, `trg_parada_bus_before_insert`, `trg_viaje_before_insert` |
+| RN.06 Descuento en el trasbordo | `chk_pago_tarifa`, `trg_pago_before_insert` |
+| RN.07 Límite temporal del trasbordo | `trg_pago_before_insert` |
+| RN.08 Tarifa base por viaje | `chk_pago_tarifa`, `trg_pago_before_insert` |
+| RN.09 Validación para solicitar parada de bajada | `sp_solicitar_parada_bajada` (procedimiento almacenado) |
+| RN.10 Cambio de línea en el trasbordo | `trg_pago_before_insert` |
+| RN.11 Importe mínimo de recarga | `sp_recargar_bonobus` (procedimiento almacenado) |
+| RN.12 Saldo no negativo | `chk_bonobus_saldo`, `trg_bonobus_before_delete`, `trg_pago_before_insert`, `trg_pago_after_insert` |
+| RN.13 Coherencia del método de pago | `pago.metodo`, `fk_pago_viaje`, `uq_pago_viaje`, `trg_pago_before_insert` |
+| RN.14 Identificadores únicos | `uq_usuario_email`, `uq_parada_codigo`, `uq_linea_numero`, `uq_bus_matricula`, `uq_parada_linea_orden` |
+| RN.15 Estados de incidencia | `incidencia.estado`, `trg_incidencia_before_insert`, `sp_gestionar_incidencia` |
+| RN.16 Estados de atención al cliente | `atencion_cliente.estado`, `sp_gestionar_peticion` |
+| RN.17 Coherencia temporal | `chk_bus_itv`, `chk_paradabus_horas`, `chk_viaje_fechas`, `trg_viaje_before_insert`, `trg_viaje_after_update` |
 
 ## Referencias
 
