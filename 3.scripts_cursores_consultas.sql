@@ -1,6 +1,13 @@
 -- R.G.01 | Mejorar la precisión de la información del transporte
 -- RF.01 | Última parada registrada
-
+WITH ultimos AS (
+    SELECT r.*,ROW_NUMBER() OVER (PARTITION BY r.id_bus ORDER BY r.id DESC) AS reciente
+    FROM parada_bus r
+)
+SELECT b.matricula,p.nombre,pl.orden FROM ultimos u JOIN bus b ON b.id=u.id_bus
+JOIN parada p ON p.id=u.id_parada
+JOIN parada_linea pl ON pl.id_linea=u.id_linea AND pl.id_parada=u.id_parada
+WHERE u.reciente=1;
 
 -- R.G.02 | Consultar la ocupación de los autobuses
 -- RF.02 | Aforo
@@ -23,13 +30,13 @@ WITH movimientos AS (
 SELECT m.id_bus,m.dia,p.codigo,p.nombre,SUM(m.sube) AS subidas,SUM(m.baja) AS bajadas
 FROM movimientos m JOIN parada p ON p.id=m.parada_id GROUP BY m.id_bus,m.dia,p.id,p.codigo,p.nombre;
 
--- R.G.09 | Definir y mantener la topología de la red de transporte
+-- R.G.09 | Gestionar las líneas y las paradas
 -- RF.05 | Itinerario ordenado
-SELECT l.numero AS linea,pl.numero AS orden,p.codigo,p.nombre,p.calle
+SELECT l.numero AS linea,pl.orden AS orden,p.codigo,p.nombre,p.calle
 FROM parada_linea pl JOIN parada p ON p.id=pl.id_parada
-JOIN linea_bus l ON l.id=pl.id_linea ORDER BY l.numero,pl.numero;
+JOIN linea_bus l ON l.id=pl.id_linea ORDER BY l.numero,pl.orden;
 
--- R.G.09 | Definir y mantener la topología de la red de transporte
+-- R.G.09 | Gestionar las líneas y las paradas
 -- RF.06 | Parada y líneas, incluso sin servicio
 SELECT p.codigo,p.nombre,p.calle,l.numero AS linea
 FROM parada p LEFT JOIN parada_linea pl ON pl.id_parada=p.id
@@ -67,14 +74,14 @@ WHERE i.estado<>'solucionada' ORDER BY i.fecha_y_hora DESC;
 -- R.G.01 | Mejorar la precisión de la información del transporte
 -- RF.11 | Paradas pendientes, aunque la numeración tenga saltos
 WITH sb_pasos AS (
-    SELECT r.*,b.id_linea,pl.numero AS orden,
+    SELECT r.*,pl.orden,
            ROW_NUMBER() OVER (PARTITION BY r.id_bus ORDER BY r.id DESC) AS reciente
-    FROM parada_bus r JOIN bus b ON b.id=r.id_bus
-    LEFT JOIN parada_linea pl ON pl.id_linea=b.id_linea AND pl.id_parada=r.id_parada
+    FROM parada_bus r
+    LEFT JOIN parada_linea pl ON pl.id_linea=r.id_linea AND pl.id_parada=r.id_parada
 )
 SELECT s.id_bus,d.id_parada AS destino,COUNT(*) AS restantes FROM sb_pasos s
 JOIN parada_linea d ON d.id_linea=s.id_linea
-JOIN parada_linea x ON x.id_linea=s.id_linea AND x.numero>s.orden AND x.numero<=d.numero
+JOIN parada_linea x ON x.id_linea=s.id_linea AND x.orden>s.orden AND x.orden<=d.orden
 WHERE s.reciente=1 GROUP BY s.id_bus,d.id_parada;
 
 -- R.G.03 | Digitalizar los títulos de transporte
@@ -84,38 +91,34 @@ SELECT id_cliente,id AS bono,saldo,IF(ilimitado,0,50-saldo) AS maximo_recargable
 FROM bonobus;
 
 -- R.G.07 | Registrar el historial completo de viajes y transacciones
--- RF.13 | Paradas utilizadas, sin contar destinos todavía pendientes
-WITH habituales AS (
-    SELECT id_cliente,parada_inicio AS id FROM viaje
-    UNION SELECT id_cliente,parada_fin FROM viaje WHERE fecha_y_hora_fin IS NOT NULL
-)
-SELECT h.id_cliente,p.codigo,p.nombre,l.numero AS linea FROM habituales h JOIN parada p ON p.id=h.id
+-- RF.13 | Paradas en las que sube o baja el cliente
+SELECT s.id_cliente,p.codigo,p.nombre,l.numero AS linea FROM sube_o_baja s JOIN parada p ON p.id=s.id_parada
 LEFT JOIN parada_linea pl ON pl.id_parada=p.id LEFT JOIN linea_bus l ON l.id=pl.id_linea
-ORDER BY h.id_cliente,p.codigo,l.numero;
+ORDER BY s.id_cliente,p.codigo,l.numero;
 
--- R.G.09 | Definir y mantener la topología de la red de transporte
+-- R.G.09 | Gestionar las líneas y las paradas
 -- RF.14 | Líneas en el sentido solicitado
-SELECT a.id_parada AS origen,d.id_parada AS destino,l.numero AS linea,a.numero AS orden_origen,d.numero AS orden_destino
+SELECT a.id_parada AS origen,d.id_parada AS destino,l.numero AS linea,a.orden AS orden_origen,d.orden AS orden_destino
 FROM parada_linea a JOIN parada_linea d ON d.id_linea=a.id_linea
 JOIN linea_bus l ON l.id=a.id_linea
-WHERE a.numero<d.numero;
+WHERE a.orden<d.orden;
 
 -- R.G.01 | Mejorar la precisión de la información del transporte
 -- RF.15 | Duración de cada tramo por hora de salida
 WITH sb_pasos AS (
-    SELECT r.*,b.id_linea,pl.numero AS orden,
+    SELECT r.*,pl.orden,
            ROW_NUMBER() OVER (PARTITION BY r.id_bus ORDER BY r.id DESC) AS reciente,
            LEAD(r.id_parada) OVER secuencia AS siguiente,
            LEAD(r.hora_llegada) OVER secuencia AS llegada_siguiente
-    FROM parada_bus r JOIN bus b ON b.id=r.id_bus
-    LEFT JOIN parada_linea pl ON pl.id_linea=b.id_linea AND pl.id_parada=r.id_parada
+    FROM parada_bus r
+    LEFT JOIN parada_linea pl ON pl.id_linea=r.id_linea AND pl.id_parada=r.id_parada
     WINDOW secuencia AS (PARTITION BY r.id_bus ORDER BY r.id)
 ), ruta AS (
-    SELECT id_linea,numero,LEAD(id_parada) OVER (PARTITION BY id_linea ORDER BY numero) AS posterior
+    SELECT id_linea,orden,LEAD(id_parada) OVER (PARTITION BY id_linea ORDER BY orden) AS posterior
     FROM parada_linea
 ), sb_tramos AS (
-    SELECT s.*,TIME_TO_SEC(TIMEDIFF(llegada_siguiente,hora_salida))/60.0 AS minutos
-    FROM sb_pasos s JOIN ruta r ON r.id_linea=s.id_linea AND r.numero=s.orden
+    SELECT s.*,TIMESTAMPDIFF(SECOND,hora_salida,llegada_siguiente)/60.0 AS minutos
+    FROM sb_pasos s JOIN ruta r ON r.id_linea=s.id_linea AND r.orden=s.orden
     WHERE r.posterior=s.siguiente AND llegada_siguiente>=hora_salida
 )
 SELECT id_linea,id_parada AS origen,siguiente AS destino,id_bus,hora_salida,llegada_siguiente,ROUND(minutos,2) AS minutos
@@ -140,19 +143,19 @@ ORDER BY i.id_bus, i.fecha_y_hora DESC;
 -- R.G.01 | Mejorar la precisión de la información del transporte
 -- RF.19 | Llegadas. Sin histórico completo se muestra NULL en lugar de sumar solo parte del trayecto.
 WITH sb_pasos AS (
-    SELECT r.*,b.id_linea,pl.numero AS orden,
+    SELECT r.*,pl.orden,
            ROW_NUMBER() OVER (PARTITION BY r.id_bus ORDER BY r.id DESC) AS reciente,
            LEAD(r.id_parada) OVER secuencia AS siguiente,
            LEAD(r.hora_llegada) OVER secuencia AS llegada_siguiente
-    FROM parada_bus r JOIN bus b ON b.id=r.id_bus
-    LEFT JOIN parada_linea pl ON pl.id_linea=b.id_linea AND pl.id_parada=r.id_parada
+    FROM parada_bus r
+    LEFT JOIN parada_linea pl ON pl.id_linea=r.id_linea AND pl.id_parada=r.id_parada
     WINDOW secuencia AS (PARTITION BY r.id_bus ORDER BY r.id)
 ), ruta AS (
-    SELECT id_linea,numero,LEAD(id_parada) OVER (PARTITION BY id_linea ORDER BY numero) AS posterior
+    SELECT id_linea,orden,LEAD(id_parada) OVER (PARTITION BY id_linea ORDER BY orden) AS posterior
     FROM parada_linea
 ), sb_tramos AS (
-    SELECT s.*,TIME_TO_SEC(TIMEDIFF(llegada_siguiente,hora_salida))/60.0 AS minutos
-    FROM sb_pasos s JOIN ruta r ON r.id_linea=s.id_linea AND r.numero=s.orden
+    SELECT s.*,TIMESTAMPDIFF(SECOND,hora_salida,llegada_siguiente)/60.0 AS minutos
+    FROM sb_pasos s JOIN ruta r ON r.id_linea=s.id_linea AND r.orden=s.orden
     WHERE r.posterior=s.siguiente AND llegada_siguiente>=hora_salida
 ), medias AS (
     SELECT id_linea,orden,AVG(minutos) AS media FROM sb_tramos GROUP BY id_linea,orden
@@ -161,18 +164,18 @@ SELECT d.id_parada AS destino,b.matricula,l.numero AS linea,COUNT(*) AS tramos,
        IF(COUNT(m.media)=COUNT(*),ROUND(SUM(m.media),2),NULL) AS minutos_estimados
 FROM sb_pasos s JOIN bus b ON b.id=s.id_bus JOIN linea_bus l ON l.id=s.id_linea
 JOIN parada_linea d ON d.id_linea=l.id
-JOIN parada_linea x ON x.id_linea=l.id AND x.numero>=s.orden AND x.numero<d.numero
-LEFT JOIN medias m ON m.id_linea=l.id AND m.orden=x.numero
+JOIN parada_linea x ON x.id_linea=l.id AND x.orden>=s.orden AND x.orden<d.orden
+LEFT JOIN medias m ON m.id_linea=l.id AND m.orden=x.orden
 WHERE s.reciente=1 AND b.capacidad_restante>0
 GROUP BY d.id_parada,b.id,b.matricula,l.numero ORDER BY destino,COUNT(m.media)<>COUNT(*),minutos_estimados;
 
 -- R.G.02 | Consultar la ocupación de los autobuses
 -- RF.20 | Ocupación superior al 80 %
 WITH sb_pasos AS (
-    SELECT r.*,b.id_linea,pl.numero AS orden,
+    SELECT r.*,pl.orden,
            ROW_NUMBER() OVER (PARTITION BY r.id_bus ORDER BY r.id DESC) AS reciente
-    FROM parada_bus r JOIN bus b ON b.id=r.id_bus
-    LEFT JOIN parada_linea pl ON pl.id_linea=b.id_linea AND pl.id_parada=r.id_parada
+    FROM parada_bus r
+    LEFT JOIN parada_linea pl ON pl.id_linea=r.id_linea AND pl.id_parada=r.id_parada
 )
 SELECT b.id_linea,b.matricula,ROUND(100*(1-b.capacidad_restante/NULLIF(b.capacidad_maxima,0)),2) AS porcentaje,
        IF(b.capacidad_restante=0,'completo','alta') AS nivel,p.nombre AS ultima_parada
@@ -182,7 +185,26 @@ WHERE b.capacidad_restante*5<b.capacidad_maxima
 ORDER BY b.capacidad_restante=0 DESC,porcentaje DESC;
 
 -- R.G.01 | Mejorar la precisión de la información del transporte
--- RF.21 | Media por tramo y hora. Sin fecha no se puede separar por día de la semana.
+-- RF.21 | Media por tramo, día de la semana y franja horaria
+WITH sb_pasos AS (
+    SELECT r.*,pl.orden,
+           LEAD(r.id_parada) OVER secuencia AS siguiente,
+           LEAD(r.hora_llegada) OVER secuencia AS llegada_siguiente
+    FROM parada_bus r
+    LEFT JOIN parada_linea pl ON pl.id_linea=r.id_linea AND pl.id_parada=r.id_parada
+    WINDOW secuencia AS (PARTITION BY r.id_bus ORDER BY r.id)
+), ruta AS (
+    SELECT id_linea,orden,LEAD(id_parada) OVER (PARTITION BY id_linea ORDER BY orden) AS posterior
+    FROM parada_linea
+), sb_tramos AS (
+    SELECT s.*,TIMESTAMPDIFF(SECOND,hora_salida,llegada_siguiente)/60.0 AS minutos
+    FROM sb_pasos s JOIN ruta r ON r.id_linea=s.id_linea AND r.orden=s.orden
+    WHERE r.posterior=s.siguiente AND llegada_siguiente>=hora_salida
+)
+SELECT id_linea,id_parada AS origen,siguiente AS destino,WEEKDAY(hora_salida)+1 AS dia_semana,
+       HOUR(hora_salida) AS franja,COUNT(*) AS pasos,ROUND(AVG(minutos),2) AS minutos_medios
+FROM sb_tramos GROUP BY id_linea,id_parada,siguiente,WEEKDAY(hora_salida),HOUR(hora_salida)
+ORDER BY id_linea,id_parada,dia_semana,franja;
 
 -- R.G.07 | Registrar el historial completo de viajes y transacciones
 -- RF.22 | Pares candidatos a trasbordo, sin dar por hecho que corresponda el descuento
@@ -242,11 +264,10 @@ GROUP BY u.id,u.nombre,u.apellidos
 HAVING COUNT(DISTINCT b.id_linea)=(SELECT COUNT(DISTINCT id_linea) FROM bus);
 
 -- R.G.01 | Mejorar la precisión de la información del transporte
--- RF.28 | Sin fecha no se puede descartar un paso reciente. Separar casos inciertos.
--- Solo se pueden identificar con certeza las paradas sin registros.
+-- RF.28 | Paradas sin ningún paso en las últimas 2 horas, incluidas las que no pertenecen a ninguna línea
 SELECT p.codigo,p.nombre
 FROM parada p
-WHERE NOT EXISTS (SELECT 1 FROM parada_bus r WHERE r.id_parada=p.id);
+WHERE NOT EXISTS (SELECT 1 FROM parada_bus r WHERE r.id_parada=p.id AND r.hora_llegada>=NOW()-INTERVAL 2 HOUR);
 
 -- R.G.05 | Centralizar la gestión de los diferentes perfiles de usuario
 -- RG.05 | Perfiles y contratación, sin exponer contraseñas
@@ -260,19 +281,19 @@ SELECT id_cliente,id,fecha_y_hora,motivo,estado,id_admin FROM atencion_cliente
 ORDER BY id_cliente, fecha_y_hora DESC;
 
 -- R.G.07 | Registrar el historial completo de viajes y transacciones
--- RG.07 | Historial completo de viajes del cliente según el esquema actual
-SELECT v.id_cliente,v.id,v.fecha_y_hora_inicio,v.fecha_y_hora_fin,a.nombre AS origen,d.nombre AS destino,
+-- RG.07 | Historial de viajes del cliente con bonobús
+SELECT bo.id_cliente,v.id,v.fecha_y_hora_inicio,v.fecha_y_hora_fin,a.nombre AS origen,d.nombre AS destino,
        b.matricula,l.numero AS linea,p.metodo,p.cantidad,p.trasbordo
-FROM viaje v JOIN parada a ON a.id=v.parada_inicio LEFT JOIN parada d ON d.id=v.parada_fin
+FROM viaje v JOIN bonobus bo ON bo.id=v.id_bonobus JOIN parada a ON a.id=v.parada_inicio LEFT JOIN parada d ON d.id=v.parada_fin
 JOIN bus b ON b.id=v.id_bus LEFT JOIN linea_bus l ON l.id=b.id_linea LEFT JOIN pago p ON p.id_viaje=v.id
-ORDER BY v.id_cliente, v.fecha_y_hora_inicio DESC;
+ORDER BY bo.id_cliente, v.fecha_y_hora_inicio DESC;
 
 -- R.G.08 | Supervisar el estado legal y técnico de la flota
 -- RG.08 | Inventario completo
 SELECT id,matricula,fecha_matriculacion,fecha_proxima_itv,capacidad_maxima,id_linea,id_conductor
 FROM bus ORDER BY fecha_proxima_itv;
 
--- R.G.09 | Definir y mantener la topología de la red de transporte
+-- R.G.09 | Gestionar las líneas y las paradas
 -- RG.09 | Catálogo de líneas y cabeceras
 SELECT l.id,l.numero,l.ida_y_vuelta,a.nombre AS inicio,d.nombre AS fin
 FROM linea_bus l JOIN parada a ON a.id=l.parada_inicio JOIN parada d ON d.id=l.parada_fin
