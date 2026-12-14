@@ -3,6 +3,9 @@
 -- 1. JERARQUÍA DE USUARIOS ({Completa, disjunta})
 -- ==========================================================
 
+-- Tabla principal de usuarios.
+-- Almacena los datos comunes de todos los usuarios del sistema,
+-- independientemente de si son administradores, conductores o clientes.
 CREATE TABLE usuario (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
@@ -14,12 +17,16 @@ CREATE TABLE usuario (
     CONSTRAINT uq_usuario_email UNIQUE (email) -- RN.14: email único
 );
 
+-- Tabla especializada de administradores.
+-- Representa a los usuarios que tienen el rol de administrador.
 CREATE TABLE admin (
     id_usuario INT PRIMARY KEY,
     CONSTRAINT fk_admin_usuario FOREIGN KEY (id_usuario)
         REFERENCES usuario(id) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
+-- Tabla especializada de conductores.
+-- Almacena información específica de los usuarios que trabajan como conductores.
 CREATE TABLE conductor (
     id_usuario INT PRIMARY KEY,
     contrato VARCHAR(100) NOT NULL,
@@ -30,6 +37,8 @@ CREATE TABLE conductor (
         REFERENCES admin(id_usuario) ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
+-- Tabla especializada de clientes.
+-- Representa a los usuarios que utilizan los servicios de transporte.
 CREATE TABLE cliente (
     id_usuario INT PRIMARY KEY,
     CONSTRAINT fk_cliente_usuario FOREIGN KEY (id_usuario)
@@ -40,6 +49,8 @@ CREATE TABLE cliente (
 -- 2. ATENCIÓN AL CLIENTE Y BONOBÚS
 -- ==========================================================
 
+-- Tabla de solicitudes de atención al cliente.
+-- Registra las consultas, reclamaciones o solicitudes realizadas por los clientes.
 CREATE TABLE atencion_cliente (
     id INT AUTO_INCREMENT PRIMARY KEY,
     fecha_y_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -53,6 +64,9 @@ CREATE TABLE atencion_cliente (
         REFERENCES admin(id_usuario) ON DELETE SET NULL ON UPDATE CASCADE
 );
 
+-- Tabla de bonobuses.
+-- Almacena los títulos de transporte asociados a los clientes.
+-- Permite gestionar el saldo, la modalidad ilimitada y la vinculación NFC.
 CREATE TABLE bonobus (
     id INT AUTO_INCREMENT PRIMARY KEY,
     saldo DECIMAL(5, 2) NOT NULL DEFAULT 0.00,
@@ -68,6 +82,8 @@ CREATE TABLE bonobus (
 -- 3. FLOTA, LÍNEAS, PARADAS E INCIDENCIAS
 -- ==========================================================
 
+-- Tabla de paradas de autobús.
+-- Almacena la información identificativa y la ubicación de cada parada.
 CREATE TABLE parada (
     id INT AUTO_INCREMENT PRIMARY KEY,
     calle VARCHAR(150) NOT NULL,
@@ -76,6 +92,8 @@ CREATE TABLE parada (
     CONSTRAINT uq_parada_codigo UNIQUE (codigo) -- RN.14: código único
 );
 
+-- Tabla de líneas de autobús.
+-- Define las diferentes líneas disponibles en el servicio de transporte.
 CREATE TABLE linea_bus (
     id INT AUTO_INCREMENT PRIMARY KEY,
     numero INT NOT NULL,
@@ -89,6 +107,8 @@ CREATE TABLE linea_bus (
         REFERENCES parada(id) ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
+-- Tabla de autobuses.
+-- Almacena los datos técnicos y administrativos de cada vehículo de la flota.
 CREATE TABLE bus (
     id INT AUTO_INCREMENT PRIMARY KEY,
     matricula VARCHAR(15) NOT NULL,
@@ -108,7 +128,9 @@ CREATE TABLE bus (
     CONSTRAINT chk_bus_itv CHECK (fecha_proxima_itv > fecha_matriculacion) -- RN.17
 );
 
--- Clase de asociación entre Linea bus y Parada
+-- Tabla intermedia entre líneas y paradas.
+-- Resuelve la relación muchos a muchos entre línea_bus y parada.
+-- Además, permite establecer el orden en el que se recorren las paradas.
 CREATE TABLE parada_linea (
     id_linea INT NOT NULL,
     id_parada INT NOT NULL,
@@ -121,7 +143,8 @@ CREATE TABLE parada_linea (
         REFERENCES parada(id) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- Paso de un Bus por una Paradalinea
+-- Tabla de paso de autobuses por las paradas.
+-- Registra los horarios de llegada y salida de cada autobús en cada parada.
 CREATE TABLE parada_bus (
     id INT AUTO_INCREMENT PRIMARY KEY,
     id_bus INT NOT NULL,
@@ -136,6 +159,8 @@ CREATE TABLE parada_bus (
     CONSTRAINT chk_paradabus_horas CHECK (hora_salida IS NULL OR hora_salida >= hora_llegada) -- RN.17
 ) ;
 
+-- Tabla de preferencias de paradas de los clientes.
+-- Relaciona clientes con las paradas que tienen asociadas como puntos de interés.
 CREATE TABLE sube_o_baja (
     id_cliente INT NOT NULL,
     id_parada INT NOT NULL,
@@ -146,6 +171,8 @@ CREATE TABLE sube_o_baja (
         REFERENCES parada(id) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
+-- Tabla de incidencias.
+-- Registra los problemas o averías comunicados por los conductores durante el servicio de transporte.
 CREATE TABLE incidencia (
     id INT AUTO_INCREMENT PRIMARY KEY,
     fecha_y_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -166,6 +193,8 @@ CREATE TABLE incidencia (
 -- 4. VIAJES Y PAGOS
 -- ==========================================================
 
+-- Tabla de viajes.
+-- Registra los desplazamientos realizados por los clientes en los autobuses.
 CREATE TABLE viaje (
     id INT AUTO_INCREMENT PRIMARY KEY,
     fecha_y_hora_inicio DATETIME NOT NULL,
@@ -186,6 +215,8 @@ CREATE TABLE viaje (
     -- Nota RN.07 y RN.10: validar trasbordo (< 60 min y línea distinta al viaje anterior) en Trigger
 );
 
+-- Tabla de pagos.
+-- Registra el pago correspondiente a cada viaje y su método de pago.
 CREATE TABLE pago (
     id INT AUTO_INCREMENT PRIMARY KEY,
     id_viaje INT NOT NULL, -- Viaje (1) hace (1) Pago
@@ -198,6 +229,17 @@ CREATE TABLE pago (
     CONSTRAINT chk_pago_tarifa CHECK (
         (trasbordo = TRUE AND cantidad = 0.00) OR
         (trasbordo = FALSE AND cantidad IN (0.00, 0.50))
-    ) -- RN.06 (en trasbordo, cantidad = 0,00 €) y RN.08 (tarifa base 0,50 €; 0,00 € con bonobús ilimitado, validar en Trigger)
-    -- Nota RN.13: Si metodo = 'BONOBUS', el viaje asociado debe tener id_bonobus NOT NULL (validar en Trigger)
+    ) 
+    -- Comprueba que el importe del pago sea correcto:
+    -- 1. Si es un transbordo, el importe debe ser 0,00 € (RN.06).
+    -- 2. Si no es un transbordo, el importe debe ser 0,00 € o 0,50 € (RN.08).
+
+    -- RN.08:
+    -- La tarifa normal es de 0,50 €.
+    -- Los viajes realizados con un bonobús ilimitado pueden ser gratuitos.
+    -- Esta condición adicional se validará mediante un Trigger.
+
+    -- RN.13:
+    -- Si el método de pago es BONOBUS, el viaje asociado debe tener un bonobús asignado (id_bonobus NOT NULL).
+    -- Esta condición se validará mediante un Trigger.
 );
