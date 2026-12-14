@@ -2,7 +2,10 @@ DELIMITER $$
 -- ==========================================================
 -- 1. JERARQUÍA DE USUARIOS ({Completa, disjunta})
 -- ==========================================================
-CREATE TRIGGER trg_usuario_before_update
+    
+-- Se ejecuta antes de modificar un registro de la tabla usuario.
+-- Impide cambiar el tipo de usuario una vez creado.
+-- De esta forma, se evita que un administrador pase a ser cliente, un conductor pase a ser administrador, etc.CREATE TRIGGER trg_usuario_before_update
 BEFORE UPDATE ON usuario
 FOR EACH ROW
 BEGIN
@@ -12,6 +15,9 @@ BEGIN
     END IF;
 END$$
 
+-- Se ejecuta antes de insertar un registro en la tabla admin.
+-- Comprueba que el usuario que se quiere convertir en administrador
+-- tenga previamente el tipo_usuario = 'ADMIN'.
 CREATE TRIGGER trg_admin_before_insert
 BEFORE INSERT ON admin
 FOR EACH ROW
@@ -23,7 +29,9 @@ BEGIN
         SET MESSAGE_TEXT = 'Error Jerarquía: El usuario no tiene tipo ADMIN.';
     END IF;
 END$$
-
+    
+-- Se ejecuta antes de insertar un registro en la tabla conductor.
+-- Comprueba que el usuario asociado tenga el tipo CONDUCTOR.
 CREATE TRIGGER trg_conductor_before_insert
 BEFORE INSERT ON conductor
 FOR EACH ROW
@@ -36,6 +44,8 @@ BEGIN
     END IF;
 END$$
 
+-- Se ejecuta antes de insertar un registro en la tabla cliente.
+-- Comprueba que el usuario asociado tenga el tipo CLIENTE.
 CREATE TRIGGER trg_cliente_before_insert
 BEFORE INSERT ON cliente
 FOR EACH ROW
@@ -51,6 +61,9 @@ END$$
 -- ==========================================================
 -- 2. BONOBÚS, FLOTA E INCIDENCIAS
 -- ==========================================================
+
+-- Se ejecuta antes de eliminar un bonobús.
+-- Impide eliminar un bonobús que todavía tenga saldo positivo.
 CREATE TRIGGER trg_bonobus_before_delete
 BEFORE DELETE ON bonobus
 FOR EACH ROW
@@ -60,7 +73,9 @@ BEGIN
         SET MESSAGE_TEXT = 'Error: No se puede eliminar un bonobús con saldo positivo.';
     END IF;
 END$$
-
+    
+-- Se ejecuta antes de registrar el paso de un autobús por una parada.
+-- Comprueba que el autobús esté asignado a la misma línea a la que pertenece la parada registrada.
 CREATE TRIGGER trg_parada_bus_before_insert
 BEFORE INSERT ON parada_bus
 FOR EACH ROW
@@ -76,7 +91,9 @@ BEGIN
         SET MESSAGE_TEXT = 'Error Flota: El autobús no está asignado a esa línea.';
     END IF;
 END$$
-
+    
+-- Se ejecuta antes de registrar una nueva incidencia.
+-- Comprueba que el conductor que comunica la incidencia esté asignado al autobús afectado.
 CREATE TRIGGER trg_incidencia_before_insert
 BEFORE INSERT ON incidencia
 FOR EACH ROW
@@ -96,6 +113,14 @@ END$$
 -- ==========================================================
 -- 3. VIAJES (ITV, Aforo, Rutas y Plazas)
 -- ==========================================================
+
+-- Se ejecuta antes de registrar un nuevo viaje.
+-- Comprueba que el autobús pueda realizar el viaje:
+-- 1. Debe tener una línea asignada.
+-- 2. Debe tener la ITV vigente.
+-- 3. Debe disponer de plazas si el viaje todavía está activo.
+-- 4. La parada de inicio debe pertenecer a su línea.
+-- 5. La parada de destino, si está indicada, también debe pertenecer a su línea.
 CREATE TRIGGER trg_viaje_before_insert
 BEFORE INSERT ON viaje
 FOR EACH ROW
@@ -145,7 +170,10 @@ BEGIN
         END IF;
     END IF;
 END$$
-
+    
+-- Se ejecuta después de insertar un nuevo viaje.
+-- Si el viaje comienza sin una fecha de finalización, se considera que hay un pasajero ocupando una plaza.
+-- Por tanto, se reduce en una unidad la capacidad restante del autobús.
 CREATE TRIGGER trg_viaje_after_insert
 AFTER INSERT ON viaje
 FOR EACH ROW
@@ -156,7 +184,9 @@ BEGIN
         WHERE id = NEW.id_bus AND capacidad_restante > 0;
     END IF;
 END$$
-
+    
+-- Se ejecuta después de modificar un viaje.
+-- Cuando un viaje pasa de estar activo a estar finalizado, devuelve una plaza a la capacidad disponible del autobús.
 CREATE TRIGGER trg_viaje_after_update
 AFTER UPDATE ON viaje
 FOR EACH ROW
@@ -171,6 +201,9 @@ END$$
 -- ==========================================================
 -- 4. PAGOS Y TRASBORDOS (RN.06, RN.07, RN.08, RN.10, RN.13)
 -- ==========================================================
+
+-- Se ejecuta antes de registrar un pago.
+-- Comprueba las condiciones del método de pago, el bonobús, el saldo disponible y las condiciones necesarias para realizar un transbordo.
 CREATE TRIGGER trg_pago_before_insert
 BEFORE INSERT ON pago
 FOR EACH ROW
@@ -252,6 +285,9 @@ BEGIN
         SET NEW.cantidad = 0.50;
     END IF;
 END$$
+
+-- Se ejecuta después de registrar correctamente un pago.
+-- Si el pago se ha realizado con bonobús y tiene un importe positivo, descuenta la cantidad correspondiente del saldo disponible.
 CREATE TRIGGER trg_pago_after_insert
 AFTER INSERT ON pago
 FOR EACH ROW
